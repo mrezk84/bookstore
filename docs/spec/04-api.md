@@ -1,7 +1,7 @@
 # 04 · API REST
 
 - Base: `/api/v1` · JSON · autenticación `Authorization: Bearer <token>`.
-- Reemplaza las rutas actuales `/v1/books` y `/v1/categories` (cambio incompatible, en M2 y M4). Mientras tanto, en esas rutas la lectura es pública y la escritura exige `ADMIN`.
+- Reemplaza las rutas actuales `/v1/books` y `/v1/categories` (cambio incompatible, en M2 y M4). Mientras tanto, en esas rutas la lectura es pública, la escritura exige `ADMIN` y los libros usan los nombres de campo del modelo (`id`, `enabled`, `category.id`).
 
 ## Endpoints y permisos
 🌐 público · 👤 `CUSTOMER` · 🔑 `ADMIN`

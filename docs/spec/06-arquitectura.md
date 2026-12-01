@@ -76,10 +76,10 @@ sequenceDiagram
 | T1 | Todas las operaciones sobre `/v1/books/**` eran públicas | `security/WebSecurityConfig.java` | M1 | ✅ |
 | T2 | La contraseña se asignaba con `.username(...)` | `service/impl/UserServiceImpl.java` | M1 | ✅ |
 | T3 | Usuario inexistente provocaba `NullPointerException` | `service/impl/UserServiceImpl.java` | M1 | ✅ |
-| T4 | `findById` devuelve objetos ficticios (id 999) en vez de 404 | `service/impl/*ServiceImpl.java` | M2 | Pendiente |
-| T5 | Ids sin `@GeneratedValue` | `model/` | M1 | Parcial: solo `User` |
-| T6 | Entidades expuestas en la API, sin validación | `controller/` | M2 | Parcial: solo autenticación |
-| T7 | `ddl-auto=update` en lugar de migraciones | `application.properties` | M1 | Pendiente |
+| T4 | `findById` devuelve objetos ficticios (id 999) en vez de 404 | `service/impl/*ServiceImpl.java` | M2 | ✅ |
+| T5 | Ids sin `@GeneratedValue` | `model/` | M1 | ✅ |
+| T6 | Entidades expuestas en la API, sin validación | `controller/` | M2 | Parcial: autenticación con DTOs; catálogo solo validado |
+| T7 | `ddl-auto=update` en lugar de migraciones | `application.properties` | M1 | ✅ |
 | T8 | Versiones de Java contradictorias | `pom.xml` | M1 | ✅ |
 | T9 | Versión fija del driver PostgreSQL | `pom.xml` | M1 | ✅ |
 | T10 | Código comentado y `BookRepoImpl` sin uso | varios | M2 | Pendiente |

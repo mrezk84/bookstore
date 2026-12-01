@@ -2,6 +2,7 @@ package com.example.books.controller;
 
 import com.example.books.model.Book;
 import com.example.books.service.BookService;
+import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -35,25 +36,25 @@ public class BookController {
 
 
     @GetMapping("/{id}")
-    public ResponseEntity<Book> getBook(@PathVariable("id") Integer id){
+    public ResponseEntity<Book> getBook(@PathVariable("id") Long id){
         Book book = service.findById(id);
         return ResponseEntity.ok(book);
     }
 
     @PostMapping
-    public ResponseEntity<Book> saveBook(@RequestBody Book book){
+    public ResponseEntity<Book> saveBook(@Valid @RequestBody Book book){
         Book newBook= service.save(book);
         return  ResponseEntity.status(HttpStatus.CREATED).body(newBook);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Book> updateBook(@PathVariable("id") Integer id, @RequestBody Book book){
+    public ResponseEntity<Book> updateBook(@PathVariable("id") Long id, @Valid @RequestBody Book book){
         Book newBook= service.update(id,book);
         return  ResponseEntity.ok(newBook);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteBook(@PathVariable("id") Integer id){
+    public ResponseEntity<Void> deleteBook(@PathVariable("id") Long id){
       service.delete(id);
         return ResponseEntity.noContent().build();
     }

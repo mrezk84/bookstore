@@ -8,6 +8,7 @@
 ![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.2.0-6DB33F?logo=springboot&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
 ![JWT](https://img.shields.io/badge/Auth-JWT-000000?logo=jsonwebtokens&logoColor=white)
+[![Backend](https://github.com/mrezk84/bookstore/actions/workflows/backend.yml/badge.svg)](https://github.com/mrezk84/bookstore/actions/workflows/backend.yml)
 ![Angular](https://img.shields.io/badge/Angular_22-pendiente-lightgrey?logo=angular&logoColor=white)
 
 [¿De qué se trata?](#-de-qué-se-trata) ·
@@ -78,7 +79,8 @@ flowchart LR
 ### Requisitos
 
 - Java 25
-- PostgreSQL con una base de datos llamada `books`
+- PostgreSQL instalado, o Docker para levantarlo con Compose
+- Docker, para ejecutar las pruebas
 
 No hace falta instalar Maven: el proyecto incluye su *wrapper*.
 
@@ -86,10 +88,28 @@ No hace falta instalar Maven: el proyecto incluye su *wrapper*.
 
 ```bash
 git clone https://github.com/mrezk84/bookstore.git
-cd bookstore/backend
+cd bookstore
 ```
 
-### 2. Configurar
+### 2. Crear la base de datos
+
+La aplicación usa una base `bookstore`. Las tablas se crean solas al arrancar (Flyway).
+
+Con PostgreSQL instalado:
+
+```bash
+createdb -h localhost -U postgres bookstore
+```
+
+O con Docker: define `DB_PASSWORD` en un archivo `.env` (copia de `.env.example`) y ejecuta:
+
+```bash
+docker compose up -d
+```
+
+El contenedor usa el puerto `5433`; añade `spring.datasource.url=jdbc:postgresql://localhost:5433/bookstore` en el paso siguiente.
+
+### 3. Configurar
 
 Crea `backend/application-local.properties`. Git ignora este archivo.
 
@@ -106,21 +126,24 @@ app.security.admin-password=
 
 También puedes usar variables de entorno; están descritas en [`.env.example`](.env.example). Spring no carga archivos `.env` automáticamente.
 
-### 3. Ejecutar
+### 4. Ejecutar
 
 ```bash
-./mvnw spring-boot:run
+cd backend
+./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
 ```
+
+El perfil `dev` carga libros de ejemplo y muestra el SQL. Para arrancar sin ellos, omite la opción.
 
 La API queda disponible en `http://localhost:8080`.
 
-### 4. Probar
+### 5. Probar
 
 ```bash
 ./mvnw test
 ```
 
-Las pruebas usan H2 en memoria: no necesitan PostgreSQL ni modifican tus datos.
+Las pruebas levantan un PostgreSQL desechable con Testcontainers (requiere Docker en ejecución) y no modifican tus datos.
 
 ## 🔌 API
 
@@ -131,6 +154,7 @@ Las pruebas usan H2 en memoria: no necesitan PostgreSQL ni modifican tus datos.
 | `GET` | `/v1/books`, `/v1/books/{id}` | 🌐 Público |
 | `POST` `PUT` `DELETE` | `/v1/books/**` | 🔑 `ADMIN` |
 | `GET` | `/v1/categories`, `/v1/categories/{id}` | 🌐 Público |
+| `GET` | `/actuator/health` | 🌐 Público |
 | `POST` `PUT` `DELETE` | `/v1/categories/**` | 🔑 `ADMIN` |
 
 Cualquier otra ruta está denegada. El [contrato completo previsto](docs/spec/04-api.md) incluye carrito, pedidos y administración.
@@ -161,11 +185,11 @@ Crear una categoría y un libro:
 ```bash
 curl -s localhost:8080/v1/categories \
   -H "Authorization: Bearer <accessToken>" -H 'Content-Type: application/json' \
-  -d '{"idCategory":1,"name":"Novela"}'
+  -d '{"name":"Ensayo"}'
 
 curl -s localhost:8080/v1/books \
   -H "Authorization: Bearer <accessToken>" -H 'Content-Type: application/json' \
-  -d '{"idBook":1,"title":"1984","category":{"idCategory":1},"enable":true}'
+  -d '{"isbn":"9780000000059","title":"Mi libro","author":"Autora","price":12.50,"stock":5,"category":{"id":1}}'
 ```
 
 </details>
@@ -209,7 +233,7 @@ bookstore/
 
 | Hito | Alcance | Estado |
 |---|---|---|
-| M1 | Base y seguridad | 🚧 En curso |
+| M1 | Base y seguridad | ✅ Completo |
 | M2 | Catálogo | ⏳ Pendiente |
 | M3 | Carrito y pedidos | ⏳ Pendiente |
 | M4 | Administración | ⏳ Pendiente |

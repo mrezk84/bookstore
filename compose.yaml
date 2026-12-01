@@ -1,0 +1,21 @@
+# PostgreSQL para desarrollo local. Requiere DB_PASSWORD (por ejemplo, en un archivo .env)
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: bookstore
+      POSTGRES_USER: ${DB_USERNAME:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Define DB_PASSWORD en el archivo .env}
+    ports:
+      # 5433 para no chocar con un PostgreSQL instalado en el equipo
+      - "127.0.0.1:${DB_PORT:-5433}:5432"
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  db-data:

@@ -13,6 +13,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
@@ -26,6 +27,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
 import javax.crypto.spec.SecretKeySpec;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -42,10 +44,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@Import(TestcontainersConfiguration.class)
 class SecurityIntegrationTests {
 
-    private static final String BOOK_JSON =
-            "{\"idBook\":2,\"title\":\"Nuevo\",\"category\":{\"idCategory\":1},\"enable\":true}";
 
     @Autowired MockMvc mvc;
     @Autowired BookRepo books;
@@ -53,19 +54,31 @@ class SecurityIntegrationTests {
     @Autowired UserRepository users;
     @Autowired JwtEncoder encoder;
 
+    long categoryId;
+    long bookId;
+
     @BeforeEach
     void data() {
         books.deleteAll();
         categories.deleteAll();
-        Category category = categories.save(new Category(1, "Novela"));
-        books.save(new Book(1, "1984", category, true));
+        Category category = categories.save(new Category(null, "Novela"));
+        categoryId = category.getId();
+        Book book = new Book();
+        book.setIsbn("9780000000011");
+        book.setTitle("1984");
+        book.setAuthor("George Orwell");
+        book.setPrice(new BigDecimal("10.00"));
+        book.setStock(1);
+        book.setCategory(category);
+        bookId = books.save(book).getId();
     }
 
     // --- Catálogo ---
 
     @Test
     void anyoneCanReadTheCatalog() throws Exception {
-        for (String url : new String[]{"/v1/books", "/v1/books/1", "/v1/categories", "/v1/categories/1"}) {
+        for (String url : new String[]{"/v1/books", "/v1/books/" + bookId,
+                "/v1/categories", "/v1/categories/" + categoryId}) {
             mvc.perform(get(url)).andExpect(status().isOk());
         }
     }
@@ -77,14 +90,14 @@ class SecurityIntegrationTests {
     })
     void writingRequiresAdmin(String method, String url) throws Exception {
         mvc.perform(request(HttpMethod.valueOf(method), url)
-                        .contentType(MediaType.APPLICATION_JSON).content(BOOK_JSON))
+                        .contentType(MediaType.APPLICATION_JSON).content(bookJson()))
                 .andExpect(status().isUnauthorized())
                 .andExpect(header().string("WWW-Authenticate", "Bearer"))
                 .andExpect(jsonPath("$.code").value("UNAUTHORIZED"));
 
         mvc.perform(request(HttpMethod.valueOf(method), url)
                         .header("Authorization", "Bearer " + customerToken())
-                        .contentType(MediaType.APPLICATION_JSON).content(BOOK_JSON))
+                        .contentType(MediaType.APPLICATION_JSON).content(bookJson()))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.code").value("FORBIDDEN"));
 
@@ -95,20 +108,22 @@ class SecurityIntegrationTests {
     @Test
     void adminCanCreateUpdateAndDeleteBooks() throws Exception {
         String bearer = "Bearer " + adminToken();
-        mvc.perform(post("/v1/books").header("Authorization", bearer)
-                        .contentType(MediaType.APPLICATION_JSON).content(BOOK_JSON))
-                .andExpect(status().isCreated());
-        mvc.perform(put("/v1/books/2").header("Authorization", bearer)
-                        .contentType(MediaType.APPLICATION_JSON).content(BOOK_JSON.replace("Nuevo", "Editado")))
+        String created = mvc.perform(post("/v1/books").header("Authorization", bearer)
+                        .contentType(MediaType.APPLICATION_JSON).content(bookJson()))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        Integer newId = JsonPath.read(created, "$.id");
+        mvc.perform(put("/v1/books/" + newId).header("Authorization", bearer)
+                        .contentType(MediaType.APPLICATION_JSON).content(bookJson().replace("Nuevo", "Editado")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.title").value("Editado"));
-        mvc.perform(delete("/v1/books/2").header("Authorization", bearer))
+        mvc.perform(delete("/v1/books/" + newId).header("Authorization", bearer))
                 .andExpect(status().isNoContent());
     }
 
     @Test
     void deletingACategoryInUseIsAConflict() throws Exception {
-        mvc.perform(delete("/v1/categories/1").header("Authorization", "Bearer " + adminToken()))
+        mvc.perform(delete("/v1/categories/" + categoryId).header("Authorization", "Bearer " + adminToken()))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("CONFLICT"));
     }
@@ -214,10 +229,16 @@ class SecurityIntegrationTests {
 
     // --- Ayudas ---
 
+    private String bookJson() {
+        return """
+                {"isbn":"9780000000028","title":"Nuevo","author":"Autor","price":12.00,"stock":2,"category":{"id":%d}}"""
+                .formatted(categoryId);
+    }
+
     private void assertRejected(String token) throws Exception {
-        mvc.perform(delete("/v1/books/1").header("Authorization", "Bearer " + token))
+        mvc.perform(delete("/v1/books/" + bookId).header("Authorization", "Bearer " + token))
                 .andExpect(status().isUnauthorized());
-        assertThat(books.existsById(1)).isTrue();
+        assertThat(books.existsById(bookId)).isTrue();
     }
 
     private static String forge(JwtEncoder jwtEncoder, String issuer, Instant expiresAt) {

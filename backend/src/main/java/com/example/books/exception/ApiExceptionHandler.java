@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
+import java.util.List;
 import java.util.Map;
 
 @RestControllerAdvice
@@ -38,6 +39,18 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(EmailTakenException.class)
     ProblemDetail emailTaken(EmailTakenException ex) {
         return problem(HttpStatus.CONFLICT, ex.getMessage(), "EMAIL_TAKEN");
+    }
+
+    @ExceptionHandler(NotFoundException.class)
+    ProblemDetail notFound(NotFoundException ex) {
+        return problem(HttpStatus.NOT_FOUND, ex.getMessage(), "NOT_FOUND");
+    }
+
+    @ExceptionHandler(InvalidReferenceException.class)
+    ProblemDetail invalidReference(InvalidReferenceException ex) {
+        ProblemDetail body = problem(HttpStatus.BAD_REQUEST, "Datos inválidos", "VALIDATION_ERROR");
+        body.setProperty("errors", List.of(Map.of("field", ex.getField(), "message", ex.getMessage())));
+        return body;
     }
 
     /** No se expone el mensaje de la base de datos. */
