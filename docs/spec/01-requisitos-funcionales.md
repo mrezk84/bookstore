@@ -8,6 +8,7 @@ Formato: historia de usuario + criterios de aceptación (Dado / Cuando / Entonce
 Como visitante quiero ver el catálogo paginado para descubrir libros.
 - Dado que hay libros habilitados, cuando abro el catálogo, entonces veo portada, título, autor, precio y disponibilidad, 12 por página.
 - Los libros deshabilitados no aparecen.
+- El orden por defecto es por título.
 - Un libro con stock 0 aparece como "Agotado".
 
 ### RF-02 · Buscar, filtrar y ordenar

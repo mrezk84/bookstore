@@ -1,7 +1,8 @@
 # 04 · API REST
 
 - Base: `/api/v1` · JSON · autenticación `Authorization: Bearer <token>`.
-- Reemplaza las rutas actuales `/v1/books` y `/v1/categories` (cambio incompatible, en M2 y M4). Mientras tanto, en esas rutas la lectura es pública, la escritura exige `ADMIN` y los libros usan los nombres de campo del modelo (`id`, `enabled`, `category.id`).
+- Las lecturas públicas están en `/api/v1/books` y `/api/v1/categories`.
+- **Hasta M4**, la escritura sigue en `POST`, `PUT` y `DELETE` de `/v1/books` y `/v1/categories` (solo `ADMIN`), con los cuerpos descritos abajo. `PUT` de un libro todavía exige `stock` y `DELETE` borra en lugar de deshabilitar.
 
 ## Endpoints y permisos
 🌐 público · 👤 `CUSTOMER` · 🔑 `ADMIN`
@@ -66,7 +67,8 @@ Errores comunes: `400` validación, `401` sin token o token inválido, `403` rol
 { "quantity": 3 }
 // POST /orders
 { "shippingName": "Ana Pérez", "shippingAddress": "Calle 123", "expectedTotal": 31.00 }
-// POST y PUT /admin/books  ("stock" solo se acepta al crear)
+// POST y PUT /admin/books  ("stock" solo se acepta al crear, desde M4;
+//                            si PUT omite "enabled", se conserva el valor)
 { "isbn": "9780000000002", "title": "Título", "author": "Autor", "description": "…",
   "price": 15.50, "stock": 10, "coverUrl": "https://…", "categoryId": 1, "enabled": true }
 // PATCH /admin/books/{id}/stock

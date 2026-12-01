@@ -64,7 +64,9 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
             MethodArgumentNotValidException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
         ProblemDetail body = problem(HttpStatus.BAD_REQUEST, "Datos inválidos", "VALIDATION_ERROR");
         body.setProperty("errors", ex.getBindingResult().getFieldErrors().stream()
-                .map(e -> Map.of("field", e.getField(), "message", String.valueOf(e.getDefaultMessage())))
+                .map(e -> Map.of("field", e.getField(), "message",
+                        // El mensaje de un error de conversión revela clases internas
+                        e.isBindingFailure() ? "valor inválido" : String.valueOf(e.getDefaultMessage())))
                 .toList());
         return handleExceptionInternal(ex, body, headers, HttpStatus.BAD_REQUEST, request);
     }

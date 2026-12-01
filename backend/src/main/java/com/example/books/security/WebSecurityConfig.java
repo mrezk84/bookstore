@@ -32,7 +32,9 @@ import java.util.List;
 @EnableWebSecurity
 public class WebSecurityConfig {
 
-    private static final String[] CATALOG = {"/v1/books/**", "/v1/categories/**"};
+    private static final String[] PUBLIC_CATALOG = {
+            "/api/v1/books", "/api/v1/books/*", "/api/v1/categories"};
+    private static final String[] CATALOG_ADMIN = {"/v1/books/**", "/v1/categories/**"};
 
     @Bean
     public SecurityFilterChain filterChain(
@@ -57,9 +59,9 @@ public class WebSecurityConfig {
                 .authorizeHttpRequests(req -> req
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/register", "/api/v1/auth/login").permitAll()
-                        .requestMatchers(HttpMethod.GET, CATALOG).permitAll()
+                        .requestMatchers(HttpMethod.GET, PUBLIC_CATALOG).permitAll()
                         .requestMatchers(HttpMethod.GET, "/actuator/health").permitAll()
-                        .requestMatchers(CATALOG).hasRole("ADMIN")
+                        .requestMatchers(CATALOG_ADMIN).hasRole("ADMIN")
                         // Todo lo no declarado queda prohibido
                         .anyRequest().denyAll()
                 )

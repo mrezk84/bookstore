@@ -77,8 +77,7 @@ class SecurityIntegrationTests {
 
     @Test
     void anyoneCanReadTheCatalog() throws Exception {
-        for (String url : new String[]{"/v1/books", "/v1/books/" + bookId,
-                "/v1/categories", "/v1/categories/" + categoryId}) {
+        for (String url : new String[]{"/api/v1/books", "/api/v1/books/" + bookId, "/api/v1/categories"}) {
             mvc.perform(get(url)).andExpect(status().isOk());
         }
     }
@@ -231,7 +230,7 @@ class SecurityIntegrationTests {
 
     private String bookJson() {
         return """
-                {"isbn":"9780000000028","title":"Nuevo","author":"Autor","price":12.00,"stock":2,"category":{"id":%d}}"""
+                {"isbn":"9780000000028","title":"Nuevo","author":"Autor","price":12.00,"stock":2,"categoryId":%d}"""
                 .formatted(categoryId);
     }
 

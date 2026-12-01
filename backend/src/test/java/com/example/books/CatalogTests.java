@@ -18,6 +18,7 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -51,7 +52,7 @@ class CatalogTests {
                 .replaceFirst("\\{", "{\"id\":999,\"createdAt\":\"2000-01-01T00:00:00Z\","))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value(org.hamcrest.Matchers.not(999)))
-                .andExpect(jsonPath("$.createdAt").value(org.hamcrest.Matchers.not("2000-01-01T00:00:00Z")))
+                .andExpect(jsonPath("$.createdAt").doesNotExist())
                 .andExpect(jsonPath("$.category.name").value("Novela"))
                 .andExpect(jsonPath("$.enabled").value(true));
     }
@@ -62,12 +63,15 @@ class CatalogTests {
                 .andReturn().getResponse().getContentAsString();
         Integer id = JsonPath.read(created, "$.id");
         // Se lee de la base para comparar con la misma precisión
-        var createdAt = books.findById(id.longValue()).orElseThrow().getCreatedAt();
+        var before = books.findById(id.longValue()).orElseThrow();
 
         send(HttpMethod.PUT, "/v1/books/" + id, book("9780000000028", categoryId))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.isbn").value("9780000000028"))
-                .andExpect(jsonPath("$.createdAt").value(createdAt.toString()));
+                .andExpect(jsonPath("$.isbn").value("9780000000028"));
+
+        var after = books.findById(id.longValue()).orElseThrow();
+        assertThat(after.getCreatedAt()).isEqualTo(before.getCreatedAt());
+        assertThat(after.getUpdatedAt()).isAfter(before.getUpdatedAt());
     }
 
     @Test
@@ -77,11 +81,23 @@ class CatalogTests {
                 book("123", categoryId),
                 book("9780000000011", categoryId).replace("15.50", "-1"),
                 book("9780000000011", 987654L),
-                book("9780000000011", categoryId).replace("{\"id\":" + categoryId + "}", "{}")}) {
+                book("9780000000011", categoryId).replace(",\"categoryId\":" + categoryId, ""),
+                book("9780000000011", categoryId).replace("{\"isbn\"", "{\"coverUrl\":\"javascript:alert(1)\",\"isbn\"")}) {
             send(HttpMethod.POST, "/v1/books", body)
                     .andExpect(status().isBadRequest())
                     .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
         }
+    }
+
+    @Test
+    void editingWithoutEnabledKeepsTheCurrentValue() throws Exception {
+        String disabled = book("9780000000011", categoryId).replace("{\"isbn\"", "{\"enabled\":false,\"isbn\"");
+        String created = send(HttpMethod.POST, "/v1/books", disabled).andReturn().getResponse().getContentAsString();
+        Integer id = JsonPath.read(created, "$.id");
+
+        send(HttpMethod.PUT, "/v1/books/" + id, book("9780000000011", categoryId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.enabled").value(false));
     }
 
     @Test
@@ -93,8 +109,9 @@ class CatalogTests {
 
     @Test
     void missingResourcesAreNotFound() throws Exception {
+        mvc.perform(get("/api/v1/books/987654"))
+                .andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("NOT_FOUND"));
         for (String url : new String[]{"/v1/books/987654", "/v1/categories/987654"}) {
-            mvc.perform(get(url)).andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("NOT_FOUND"));
             mvc.perform(delete(url)).andExpect(status().isNotFound());
         }
         send(HttpMethod.PUT, "/v1/books/987654", book("9780000000011", categoryId))
@@ -116,7 +133,7 @@ class CatalogTests {
 
     private static String book(String isbn, long categoryId) {
         return """
-                {"isbn":"%s","title":"Título","author":"Autor","price":15.50,"stock":3,"category":{"id":%d}}"""
+                {"isbn":"%s","title":"Título","author":"Autor","price":15.50,"stock":3,"categoryId":%d}"""
                 .formatted(isbn, categoryId);
     }
 }
