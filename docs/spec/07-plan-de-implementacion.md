@@ -5,18 +5,18 @@ Cada hito termina con pruebas en verde y un pull request.
 ## M1 · Base y seguridad
 - [x] Actualizar a Spring Boot 4.2.0 y corregir `pom.xml` (T8, T9)
 - [x] Añadir validación y resource server
-- [ ] Añadir Flyway y Actuator
-- [ ] `V1__schema.sql` y entidades nuevas (T5, T7)
+- [x] Añadir Flyway y Actuator
+- [x] `V1__schema.sql` y entidades de catálogo y usuarios (T4, T5, T7); carrito y pedidos tendrán entidades en M3
 - [x] Registro, login, JWT, reglas por rol, CORS y admin inicial (RF-04, 05, 15; T1–T3)
 - [x] Manejo global de errores de seguridad y validación con `ProblemDetail`
-- [x] Pruebas de seguridad (H2 en memoria)
-- [ ] PostgreSQL local con Docker Compose y Testcontainers
-- [ ] CI del backend
+- [x] Pruebas de seguridad y catálogo sobre PostgreSQL
+- [x] PostgreSQL local con Docker Compose y Testcontainers
+- [x] CI del backend
 
 **Hecho cuando:** las pruebas de permisos y autenticación pasan.
 
 ## M2 · Catálogo (backend)
-- [ ] Libros y categorías con DTOs, búsqueda, filtros y paginación (RF-01–03; T4, T6, T10)
+- [ ] Libros y categorías con DTOs, búsqueda, filtros y paginación (RF-01–03; T6, T10)
 
 **Hecho cuando:** el contrato de `/books` y `/categories` está probado.
 

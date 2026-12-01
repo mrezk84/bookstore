@@ -9,8 +9,8 @@ public interface CategoryService {
     //Category validAndReturn(int id);
 
     Category save(Category category);
-    Category update(Integer id, Category category);
+    Category update(Long id, Category category);
     List<Category> findAll();
-    Category findById(Integer id);
-    void  delete(Integer id);
+    Category findById(Long id);
+    void  delete(Long id);
 }

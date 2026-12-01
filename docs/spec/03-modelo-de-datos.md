@@ -104,4 +104,4 @@ El administrador también puede marcar `PENDING → PAID`. Pasar a `CANCELLED` r
 ## Migraciones (Flyway)
 - `V1__schema.sql`: tablas, restricciones e índices.
 - `V2__seed_categories.sql`: categorías iniciales.
-- Datos de ejemplo de libros solo en el perfil de desarrollo.
+- `db/dev/R__sample_books.sql`: libros ficticios, solo con el perfil `dev`.

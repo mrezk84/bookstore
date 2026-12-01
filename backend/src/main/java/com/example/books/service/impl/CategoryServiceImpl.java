@@ -1,10 +1,12 @@
 package com.example.books.service.impl;
 
+import com.example.books.exception.NotFoundException;
 import com.example.books.model.Category;
 import com.example.books.repository.CategoryRepo;
 import com.example.books.service.CategoryService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -13,16 +15,20 @@ import java.util.List;
 public class CategoryServiceImpl implements CategoryService {
 
     private final CategoryRepo repo;
-    //private String text;
 
     @Override
+    @Transactional
     public Category save(Category category) {
+        // El id lo genera la base de datos
+        category.setId(null);
         return repo.save(category);
     }
 
     @Override
-    public Category update(Integer id, Category category){
-        category.setIdCategory(id);
+    @Transactional
+    public Category update(Long id, Category category) {
+        findById(id);
+        category.setId(id);
         return repo.save(category);
     }
 
@@ -32,13 +38,13 @@ public class CategoryServiceImpl implements CategoryService {
     }
 
     @Override
-    public Category findById(Integer id) {
-        return repo.findById(id).orElse(new Category(999, "NO CATEGORY"));
+    public Category findById(Long id) {
+        return repo.findById(id).orElseThrow(() -> new NotFoundException("Categoría no encontrada"));
     }
 
     @Override
-    public void delete(Integer id) {
-        repo.deleteById(id);
+    @Transactional
+    public void delete(Long id) {
+        repo.delete(findById(id));
     }
-
 }

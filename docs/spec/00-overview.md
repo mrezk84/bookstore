@@ -31,13 +31,13 @@ Tienda de libros en línea donde cualquier persona puede explorar el catálogo, 
 ## Stack
 | Capa | Tecnología | Notas |
 |---|---|---|
-| Backend | Java 25, Spring Boot 4.2.0 | Hoy el proyecto usa 4.0.0; se actualiza en M1 |
+| Backend | Java 25, Spring Boot 4.2.0 | |
 | Seguridad | Spring Security + OAuth2 Resource Server (JWT HS256) | `spring-boot-starter-security-oauth2-resource-server` |
 | Persistencia | Spring Data JPA, PostgreSQL, Flyway | |
 | Build backend | Maven (wrapper incluido) | |
 | Frontend | Angular 22, standalone, signals | Requiere Node `^22.22.3`, `^24.15.0` o `>=26` |
 | Chatbot | API de Claude (Managed Agents, SDK de Java) | Ver [08](08-chatbot.md) |
-| Entorno local | Docker Compose | Hito M6 |
+| Entorno local | Docker Compose | PostgreSQL desde M1; entorno completo en M7 |
 
 ## Convenciones
 - Código e identificadores en inglés; documentación y textos de la UI en español.
@@ -48,7 +48,7 @@ Tienda de libros en línea donde cualquier persona puede explorar el catálogo, 
 | # | Tema | Propuesta del spec |
 |---|---|---|
 | D1 | Moneda a mostrar | USD, configurable en el frontend |
-| D2 | Base de datos local actual | Crear una base nueva y vacía para Flyway; los datos actuales no se migran |
+| D2 | Base de datos local | ✅ **Decidido:** base nueva `bookstore`, sin migrar los datos de `books` |
 | D3 | Almacenamiento del token | `sessionStorage` (ver RNF-04) |
 | D4 | Pago | Simulado por el propio cliente (`POST /orders/{id}/pay`) |
 | D5 | Integración del chatbot | Managed Agents; alternativa: Messages API |
