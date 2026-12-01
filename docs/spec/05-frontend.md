@@ -26,6 +26,8 @@ Angular 22 con componentes standalone, signals, `HttpClient`, formularios reacti
 | `CartService` | Signal con el carrito devuelto por el servidor; `itemCount` y `total` derivados; se vacía al cerrar sesión |
 | `BookService`, `CategoryService`, `OrderService` | Acceso a la API |
 
+`ChatWidget`: botón flotante disponible en todas las páginas, fuera de `/admin`. Usa `ChatService`, lee la respuesta en streaming con `fetch` (agrega el header `Authorization` por su cuenta, porque no pasa por los interceptores) y muestra el texto sin interpretar HTML. Al iniciar o cerrar sesión descarta la conversación.
+
 Componentes compartidos: `Header`, `BookCard`, `Pagination`, `StatusBadge`, `EmptyState`, `ErrorMessage`.
 
 ## Pantallas principales

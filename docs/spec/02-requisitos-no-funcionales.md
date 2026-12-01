@@ -2,7 +2,7 @@
 
 ## Seguridad
 - **RNF-01** Contraseñas con BCrypt; nunca se devuelven ni se registran en logs.
-- **RNF-02** API stateless: JWT firmado con HS256, clave en `JWT_SECRET` (mínimo 32 bytes; la aplicación no arranca sin ella), expiración 60 minutos. Claims: `sub` (id de usuario), `email`, `role`, `iat`, `exp`.
+- **RNF-02** API stateless: JWT firmado con HS256, clave en `JWT_SECRET` (mínimo 32 bytes; la aplicación no arranca sin ella), expiración 60 minutos. Claims: `iss` (`bookstore`), `sub` (id de usuario), `email`, `role`, `iat`, `exp`.
 - **RNF-03** Autorización en el backend, denegando por defecto. Los guards de Angular son solo de experiencia de usuario.
 - **RNF-04** El token se guarda en `sessionStorage`. Riesgo aceptado: es legible ante XSS; se mitiga sin `innerHTML` con datos no confiables y con Content-Security-Policy en producción.
 - **RNF-05** CORS limitado a los orígenes de `CORS_ALLOWED_ORIGINS` (desarrollo: `http://localhost:4200`). CSRF deshabilitado porque la autenticación va en el header `Authorization`, no en cookies.
@@ -22,6 +22,13 @@
 ## Operación
 - **RNF-14** Logs con nivel configurable; SQL visible solo en el perfil de desarrollo.
 - **RNF-15** `/actuator/health` público; el resto de Actuator no se expone.
+
+## Chatbot
+- **RNF-22** La clave `ANTHROPIC_API_KEY` solo existe en el backend.
+- **RNF-23** Las herramientas del asistente son de solo lectura y la identidad la fija el backend, nunca el modelo.
+- **RNF-24** Hay límites de gasto, de frecuencia y un interruptor `CHAT_ENABLED` (ver [08](08-chatbot.md)).
+- **RNF-25** La UI avisa que se conversa con una IA y que los mensajes los procesa un tercero (Anthropic).
+- **RNF-26** Si el servicio de IA falla, el resto de la tienda sigue funcionando.
 
 ## Usabilidad
 - **RNF-16** Diseño responsive desde 360 px; formularios con etiquetas, foco visible y navegación por teclado.

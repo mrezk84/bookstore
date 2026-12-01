@@ -8,3 +8,4 @@
 6. [Frontend](05-frontend.md)
 7. [Arquitectura](06-arquitectura.md)
 8. [Plan de implementación](07-plan-de-implementacion.md)
+9. [Chatbot de ayuda](08-chatbot.md)
