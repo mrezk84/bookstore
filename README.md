@@ -10,32 +10,58 @@
 ![JWT](https://img.shields.io/badge/Auth-JWT-000000?logo=jsonwebtokens&logoColor=white)
 ![Angular](https://img.shields.io/badge/Angular_22-pendiente-lightgrey?logo=angular&logoColor=white)
 
+[¿De qué se trata?](#-de-qué-se-trata) ·
+[Estado actual](#-estado-actual) ·
 [Inicio rápido](#-inicio-rápido) ·
 [API](#-api) ·
-[Seguridad](#-seguridad) ·
-[Especificación](docs/spec/README.md) ·
-[Hoja de ruta](#-hoja-de-ruta)
+[Especificación](docs/spec/README.md)
 
 </div>
 
 ---
 
-## ✨ Funcionalidades
+## 💡 ¿De qué se trata?
 
-El proyecto se desarrolla a partir de una [especificación](docs/spec/README.md): primero se define y luego se implementa.
+**Bookstore** es una tienda de libros en línea. La meta es que cualquier persona pueda explorar un catálogo, que los clientes registrados compren y que un administrador gestione los libros, el stock y los pedidos. Un asistente conversacional ayudará a encontrar libros y a usar la tienda.
+
+> [!NOTE]
+> **Proyecto en desarrollo.** Hoy existe la API del backend: catálogo básico, cuentas de usuario y seguridad. Todavía no hay interfaz web ni compras.
+
+## 👥 ¿Quién la usa y qué podrá hacer?
+
+| Persona | Qué podrá hacer en la versión completa |
+|---|---|
+| 👀 **Visitante** | Explorar el catálogo, buscar libros, ver su detalle, registrarse y consultar al asistente |
+| 🛒 **Cliente** | Además: llenar un carrito, comprar, y ver o cancelar sus pedidos |
+| 🔑 **Administrador** | Gestionar libros, categorías, stock y pedidos |
+
+### Así será una compra
+
+```mermaid
+flowchart LR
+    A["🔎 Buscar<br/>un libro"] --> B["👤 Iniciar<br/>sesión"] --> C["🛒 Agregar<br/>al carrito"] --> D["📦 Confirmar<br/>el pedido"] --> E["💳 Pagar<br/>(simulado)"] --> F["🚚 Seguir<br/>el envío"]
+```
+
+El pago es **simulado**: no se cobra dinero ni se usa una pasarela de pago real.
+
+## 📍 Estado actual
 
 | Funcionalidad | Estado |
 |---|---|
-| Catálogo de libros y categorías (CRUD básico) | ✅ Disponible |
-| Registro e inicio de sesión con JWT | ✅ Disponible |
-| Roles `CUSTOMER` y `ADMIN` | ✅ Disponible |
+| Consultar, crear, editar y borrar libros y categorías | ✅ Disponible en la API |
+| Registro e inicio de sesión | ✅ Disponible en la API |
+| Permisos: solo el administrador modifica el catálogo | ✅ Disponible en la API |
 | Búsqueda, filtros y paginación | 🗓️ Planificado |
-| Carrito, checkout y pedidos | 🗓️ Planificado |
-| Panel de administración | 🗓️ Planificado |
-| Frontend Angular | 🗓️ Planificado |
-| [Chatbot de ayuda con Claude](docs/spec/08-chatbot.md) | 📝 Diseñado |
+| Carrito, compra y pedidos | 🗓️ Planificado |
+| Gestión de stock y pedidos | 🗓️ Planificado |
+| Interfaz web en Angular | 🗓️ Planificado |
+| [Asistente de ayuda con Claude](docs/spec/08-chatbot.md) | 📝 Diseñado, sin implementar |
+
+El proyecto sigue un enfoque guiado por [especificación](docs/spec/README.md): primero se define cada funcionalidad y después se implementa.
 
 ## 🏛️ Arquitectura
+
+La interfaz web hablará con una API REST, que aplica los permisos y guarda los datos en PostgreSQL. Las líneas punteadas indican lo que falta construir.
 
 ```mermaid
 flowchart LR
