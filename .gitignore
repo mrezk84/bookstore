@@ -1,0 +1,49 @@
+### Secretos y configuración local ###
+.env
+.env.*
+!.env.example
+application-local.properties
+
+### Java / Maven ###
+target/
+backend/HELP.md
+.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### VS Code ###
+.vscode/
+
+### Angular / Node ###
+node_modules/
+dist/
+.angular/
+coverage/
+npm-debug.log*
+
+### Sistema ###
+.DS_Store

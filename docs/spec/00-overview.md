@@ -1,0 +1,51 @@
+# 00 · Visión general
+
+Estado: **borrador para revisión** · Fecha: 2026-12-01
+
+## Visión
+Tienda de libros en línea donde cualquier persona puede explorar el catálogo, los clientes registrados compran, y un administrador gestiona libros, stock y pedidos.
+
+## Objetivos del MVP
+1. Catálogo público con búsqueda, filtros y paginación.
+2. Registro e inicio de sesión con JWT y roles.
+3. Carrito, checkout y seguimiento de pedidos sin vender más unidades que el stock disponible.
+4. Panel de administración de libros, categorías, stock y pedidos.
+
+## Fuera de alcance
+- Pasarela de pago real (el pago se **simula**).
+- Envíos con transportistas, impuestos, cupones y facturación.
+- Reseñas, listas de deseos y recomendaciones.
+- Recuperación de contraseña y envío de correos.
+- Refresh tokens, login social y multi-idioma.
+- Subida de imágenes (la portada es una URL).
+- Carrito para visitantes anónimos.
+
+## Actores
+| Actor | Rol técnico | Puede |
+|---|---|---|
+| Visitante | sin token | Ver catálogo, buscar, ver detalle, registrarse |
+| Cliente | `CUSTOMER` | Lo anterior + carrito, checkout, pagar (simulado), ver y cancelar sus pedidos |
+| Administrador | `ADMIN` | Ver catálogo + gestionar libros, categorías, stock y pedidos |
+
+## Stack
+| Capa | Tecnología | Notas |
+|---|---|---|
+| Backend | Java 25, Spring Boot 4.2.0 | Hoy el proyecto usa 4.0.0; se actualiza en M1 |
+| Seguridad | Spring Security + OAuth2 Resource Server (JWT HS256) | `spring-boot-starter-security-oauth2-resource-server` |
+| Persistencia | Spring Data JPA, PostgreSQL, Flyway | |
+| Build backend | Maven (wrapper incluido) | |
+| Frontend | Angular 22, standalone, signals | Requiere Node `^22.22.3`, `^24.15.0` o `>=26` |
+| Entorno local | Docker Compose | Hito M6 |
+
+## Convenciones
+- Código e identificadores en inglés; documentación y textos de la UI en español.
+- Moneda única, importes con 2 decimales.
+- Fechas en UTC, formato ISO-8601.
+
+## Decisiones por confirmar
+| # | Tema | Propuesta del spec |
+|---|---|---|
+| D1 | Moneda a mostrar | USD, configurable en el frontend |
+| D2 | Base de datos local actual | Crear una base nueva y vacía para Flyway; los datos actuales no se migran |
+| D3 | Almacenamiento del token | `sessionStorage` (ver RNF-04) |
+| D4 | Pago | Simulado por el propio cliente (`POST /orders/{id}/pay`) |

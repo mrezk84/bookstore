@@ -1,0 +1,41 @@
+# 07 · Plan de implementación
+
+Cada hito termina con pruebas en verde y un pull request.
+
+## M1 · Base y seguridad
+- [ ] Actualizar a Spring Boot 4.2.0 y corregir `pom.xml` (T8, T9)
+- [ ] Añadir Flyway, validación, resource server y Actuator
+- [ ] `V1__schema.sql` y entidades nuevas (T5, T7)
+- [ ] Registro, login, JWT, reglas por rol, CORS y admin inicial (RF-04, 05, 15; T1–T3)
+- [ ] Manejo global de errores con `ProblemDetail`
+- [ ] PostgreSQL local con Docker Compose y Testcontainers
+- [ ] CI del backend
+
+**Hecho cuando:** las pruebas de permisos y autenticación pasan.
+
+## M2 · Catálogo (backend)
+- [ ] Libros y categorías con DTOs, búsqueda, filtros y paginación (RF-01–03; T4, T6, T10)
+
+**Hecho cuando:** el contrato de `/books` y `/categories` está probado.
+
+## M3 · Carrito y pedidos (backend)
+- [ ] Carrito (RF-06)
+- [ ] Checkout transaccional, pago simulado, historial y cancelación (RF-07–10)
+
+**Hecho cuando:** la prueba de compra concurrente de la última unidad pasa.
+
+## M4 · Administración (backend)
+- [ ] Libros, categorías, stock y pedidos (RF-11–14)
+
+## M5 · Frontend
+- [ ] `ng new` en `frontend/`, estructura, proxy y CI
+- [ ] M5.1 Catálogo y detalle
+- [ ] M5.2 Autenticación, interceptores y guards
+- [ ] M5.3 Carrito, checkout y pedidos
+- [ ] M5.4 Panel de administración
+
+## M6 · Cierre
+- [ ] Docker Compose completo (base, backend, frontend)
+- [ ] Prueba de extremo a extremo: registro → compra → envío por admin
+- [ ] Verificación de RNF-12 y RNF-16
+- [ ] README con instrucciones finales
