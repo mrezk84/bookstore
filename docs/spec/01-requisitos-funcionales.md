@@ -88,3 +88,21 @@ Como cliente quiero reunir libros antes de comprar.
 
 ### RF-15 · Administrador inicial
 - Al arrancar, si no existe ningún `ADMIN` y están definidas `ADMIN_EMAIL` y `ADMIN_PASSWORD`, se crea la cuenta. Ninguna credencial se guarda en el repositorio.
+- Si ese email ya pertenece a un cliente, no se le cambia el rol.
+
+## Chatbot
+
+### RF-16 · Buscar y recomendar libros
+Como visitante quiero describir lo que busco y recibir sugerencias.
+- Cuando pregunto por un tema, autor o presupuesto, entonces el asistente consulta el catálogo y solo menciona libros habilitados que existen, con su precio y disponibilidad actuales.
+- Si no encuentra nada, lo dice y no inventa títulos.
+
+### RF-17 · Ayuda de uso
+- Cuando pregunto cómo registrarme, comprar, pagar o cancelar, entonces la respuesta coincide con las reglas de este spec.
+- Ante temas ajenos a la tienda, el asistente indica que no puede ayudar con eso.
+
+### RF-18 · Consultar mis pedidos
+- Dado que inicié sesión, cuando pregunto por mis pedidos, entonces veo estado, total y libros de mis propios pedidos.
+- Sin sesión, el asistente me invita a iniciarla.
+- Nunca puedo obtener pedidos de otra persona, sea cual sea el texto que escriba.
+- El asistente no crea, paga, cancela ni modifica nada.

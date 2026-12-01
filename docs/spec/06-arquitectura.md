@@ -4,6 +4,7 @@
 flowchart LR
     B[Navegador · Angular] -->|REST/JSON + JWT| A[Spring Boot]
     A -->|JPA| P[(PostgreSQL)]
+    A -->|chatbot| C[API de Claude]
 ```
 
 ## Backend
@@ -69,20 +70,20 @@ sequenceDiagram
     end
 ```
 
-## Deuda técnica del código actual
-| # | Problema | Ubicación (`backend/`) | Hito |
-|---|---|---|---|
-| T1 | Todas las operaciones sobre `/v1/books/**` son públicas, incluidas crear, editar y borrar | `security/WebSecurityConfig.java` | M1 |
-| T2 | La contraseña se asigna con `.username(...)` en lugar de `.password(...)` | `service/impl/UserServiceImpl.java` | M1 |
-| T3 | Usuario inexistente provoca `NullPointerException` | `service/impl/UserServiceImpl.java` | M1 |
-| T4 | `findById` devuelve objetos ficticios (id 999) en vez de 404 | `service/impl/*ServiceImpl.java` | M2 |
-| T5 | Ids sin `@GeneratedValue` | `model/` | M1 |
-| T6 | Entidades expuestas en la API, sin validación | `controller/` | M2 |
-| T7 | `ddl-auto=update` en lugar de migraciones | `application.properties` | M1 |
-| T8 | `maven.compiler.source/target=21` contradice `java.version=25` | `pom.xml` | M1 |
-| T9 | Versión fija del driver PostgreSQL en vez de la gestionada por Spring Boot | `pom.xml` | M1 |
-| T10 | Código comentado y `BookRepoImpl` sin uso | varios | M2 |
+## Deuda técnica
+| # | Problema | Ubicación (`backend/`) | Hito | Estado |
+|---|---|---|---|---|
+| T1 | Todas las operaciones sobre `/v1/books/**` eran públicas | `security/WebSecurityConfig.java` | M1 | ✅ |
+| T2 | La contraseña se asignaba con `.username(...)` | `service/impl/UserServiceImpl.java` | M1 | ✅ |
+| T3 | Usuario inexistente provocaba `NullPointerException` | `service/impl/UserServiceImpl.java` | M1 | ✅ |
+| T4 | `findById` devuelve objetos ficticios (id 999) en vez de 404 | `service/impl/*ServiceImpl.java` | M2 | Pendiente |
+| T5 | Ids sin `@GeneratedValue` | `model/` | M1 | Parcial: solo `User` |
+| T6 | Entidades expuestas en la API, sin validación | `controller/` | M2 | Parcial: solo autenticación |
+| T7 | `ddl-auto=update` en lugar de migraciones | `application.properties` | M1 | Pendiente |
+| T8 | Versiones de Java contradictorias | `pom.xml` | M1 | ✅ |
+| T9 | Versión fija del driver PostgreSQL | `pom.xml` | M1 | ✅ |
+| T10 | Código comentado y `BookRepoImpl` sin uso | varios | M2 | Pendiente |
 
 Rutas relativas a `src/main/java/com/example/books/`, salvo `pom.xml` y `application.properties`.
 
-La contraseña de base de datos que estaba en `application.properties` se externalizó antes del primer commit.
+La tabla antigua `user_info` ya no se usa; los usuarios están en `users`.

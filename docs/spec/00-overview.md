@@ -10,6 +10,7 @@ Tienda de libros en línea donde cualquier persona puede explorar el catálogo, 
 2. Registro e inicio de sesión con JWT y roles.
 3. Carrito, checkout y seguimiento de pedidos sin vender más unidades que el stock disponible.
 4. Panel de administración de libros, categorías, stock y pedidos.
+5. [Chatbot de ayuda](08-chatbot.md) para encontrar libros, usar la tienda y consultar pedidos propios.
 
 ## Fuera de alcance
 - Pasarela de pago real (el pago se **simula**).
@@ -35,6 +36,7 @@ Tienda de libros en línea donde cualquier persona puede explorar el catálogo, 
 | Persistencia | Spring Data JPA, PostgreSQL, Flyway | |
 | Build backend | Maven (wrapper incluido) | |
 | Frontend | Angular 22, standalone, signals | Requiere Node `^22.22.3`, `^24.15.0` o `>=26` |
+| Chatbot | API de Claude (Managed Agents, SDK de Java) | Ver [08](08-chatbot.md) |
 | Entorno local | Docker Compose | Hito M6 |
 
 ## Convenciones
@@ -49,3 +51,6 @@ Tienda de libros en línea donde cualquier persona puede explorar el catálogo, 
 | D2 | Base de datos local actual | Crear una base nueva y vacía para Flyway; los datos actuales no se migran |
 | D3 | Almacenamiento del token | `sessionStorage` (ver RNF-04) |
 | D4 | Pago | Simulado por el propio cliente (`POST /orders/{id}/pay`) |
+| D5 | Integración del chatbot | Managed Agents; alternativa: Messages API |
+| D6 | Modelo del chatbot | `claude-opus-5-5`; `claude-haiku-5-5` es mucho más barato |
+| D7 | Límites de gasto y retención del chat | Valores de [08](08-chatbot.md#límites-de-costo-y-abuso) |

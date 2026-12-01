@@ -1,7 +1,7 @@
 # 04 · API REST
 
 - Base: `/api/v1` · JSON · autenticación `Authorization: Bearer <token>`.
-- Reemplaza las rutas actuales `/v1/books` y `/v1/categories` (cambio incompatible).
+- Reemplaza las rutas actuales `/v1/books` y `/v1/categories` (cambio incompatible, en M2 y M4). Mientras tanto, en esas rutas la lectura es pública y la escritura exige `ADMIN`.
 
 ## Endpoints y permisos
 🌐 público · 👤 `CUSTOMER` · 🔑 `ADMIN`
@@ -34,6 +34,12 @@
 | GET | `/admin/orders` | 🔑 | 200 `Page<OrderSummary>` | | 14 |
 | GET | `/admin/orders/{id}` | 🔑 | 200 `Order` | 404 | 14 |
 | PATCH | `/admin/orders/{id}/status` | 🔑 | 200 `Order` | 404, 409 | 14 |
+
+| POST | `/chat/sessions` | 🌐 👤 | 201 `ChatSession` | 429, 503 | 16–18 |
+| POST | `/chat/sessions/{id}/messages` | 🌐 👤 | 200 `text/event-stream` | 404, 409, 429, 503 | 16–18 |
+| DELETE | `/chat/sessions/{id}` | 🌐 👤 | 204 | 404 | 16–18 |
+
+El detalle del chat está en [08](08-chatbot.md#api).
 
 Errores comunes: `400` validación, `401` sin token o token inválido, `403` rol insuficiente.
 
@@ -109,4 +115,4 @@ Errores comunes: `400` validación, `401` sin token o token inválido, `403` rol
 }
 ```
 
-Códigos: `VALIDATION_ERROR`, `INVALID_CREDENTIALS`, `EMAIL_TAKEN`, `ISBN_TAKEN`, `CATEGORY_NAME_TAKEN`, `CATEGORY_IN_USE`, `NOT_FOUND`, `INSUFFICIENT_STOCK`, `BOOK_UNAVAILABLE`, `EMPTY_CART`, `TOTAL_CHANGED`, `INVALID_STATUS_TRANSITION`.
+Códigos: `VALIDATION_ERROR`, `INVALID_CREDENTIALS`, `EMAIL_TAKEN`, `ISBN_TAKEN`, `CATEGORY_NAME_TAKEN`, `CATEGORY_IN_USE`, `NOT_FOUND`, `INSUFFICIENT_STOCK`, `BOOK_UNAVAILABLE`, `EMPTY_CART`, `TOTAL_CHANGED`, `INVALID_STATUS_TRANSITION`, `UNAUTHORIZED`, `FORBIDDEN`, `CONFLICT`, `RATE_LIMITED`, `CHAT_LIMIT_REACHED`, `CHAT_UNAVAILABLE`.

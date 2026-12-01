@@ -3,11 +3,13 @@
 Cada hito termina con pruebas en verde y un pull request.
 
 ## M1 · Base y seguridad
-- [ ] Actualizar a Spring Boot 4.2.0 y corregir `pom.xml` (T8, T9)
-- [ ] Añadir Flyway, validación, resource server y Actuator
+- [x] Actualizar a Spring Boot 4.2.0 y corregir `pom.xml` (T8, T9)
+- [x] Añadir validación y resource server
+- [ ] Añadir Flyway y Actuator
 - [ ] `V1__schema.sql` y entidades nuevas (T5, T7)
-- [ ] Registro, login, JWT, reglas por rol, CORS y admin inicial (RF-04, 05, 15; T1–T3)
-- [ ] Manejo global de errores con `ProblemDetail`
+- [x] Registro, login, JWT, reglas por rol, CORS y admin inicial (RF-04, 05, 15; T1–T3)
+- [x] Manejo global de errores de seguridad y validación con `ProblemDetail`
+- [x] Pruebas de seguridad (H2 en memoria)
 - [ ] PostgreSQL local con Docker Compose y Testcontainers
 - [ ] CI del backend
 
@@ -34,7 +36,17 @@ Cada hito termina con pruebas en verde y un pull request.
 - [ ] M5.3 Carrito, checkout y pedidos
 - [ ] M5.4 Panel de administración
 
-## M6 · Cierre
+## M6 · Chatbot
+Requiere M2, M3 y M5.1–M5.2. Ver [08](08-chatbot.md).
+- [ ] Definición del agente y del entorno en `agents/`
+- [ ] `ChatAgentGateway`, herramientas, sesiones y límites (RNF-22–24, 26)
+- [ ] Endpoints de chat con streaming (RF-16–18)
+- [ ] `ChatWidget` en Angular (RNF-25)
+- [ ] Pruebas con un gateway simulado y evaluación con preguntas reales
+
+**Hecho cuando:** las pruebas de aislamiento entre usuarios y de límites pasan, y la evaluación se revisó.
+
+## M7 · Cierre
 - [ ] Docker Compose completo (base, backend, frontend)
 - [ ] Prueba de extremo a extremo: registro → compra → envío por admin
 - [ ] Verificación de RNF-12 y RNF-16
