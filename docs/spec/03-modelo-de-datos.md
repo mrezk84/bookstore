@@ -104,4 +104,5 @@ El administrador también puede marcar `PENDING → PAID`. Pasar a `CANCELLED` r
 ## Migraciones (Flyway)
 - `V1__schema.sql`: tablas, restricciones e índices.
 - `V2__seed_categories.sql`: categorías iniciales.
+- `V3__unicode_collation.sql`: collation ICU en títulos, autores y categorías, para que búsqueda y orden traten bien los acentos con cualquier locale del servidor.
 - `db/dev/R__sample_books.sql`: libros ficticios, solo con el perfil `dev`.

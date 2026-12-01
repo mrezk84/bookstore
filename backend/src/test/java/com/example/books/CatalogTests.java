@@ -105,6 +105,8 @@ class CatalogTests {
         send(HttpMethod.POST, "/v1/books", book("9780000000011", categoryId)).andExpect(status().isCreated());
         send(HttpMethod.POST, "/v1/books", book("9780000000011", categoryId)).andExpect(status().isConflict());
         send(HttpMethod.POST, "/v1/categories", "{\"name\":\"NOVELA\"}").andExpect(status().isConflict());
+        send(HttpMethod.POST, "/v1/categories", "{\"name\":\"Épica\"}").andExpect(status().isCreated());
+        send(HttpMethod.POST, "/v1/categories", "{\"name\":\"ÉPICA\"}").andExpect(status().isConflict());
     }
 
     @Test

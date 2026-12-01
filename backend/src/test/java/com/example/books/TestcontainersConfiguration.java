@@ -11,6 +11,8 @@ public class TestcontainersConfiguration {
     @Bean
     @ServiceConnection
     PostgreSQLContainer postgres() {
-        return new PostgreSQLContainer("postgres:18");
+        // Locale C: el caso más restrictivo para mayúsculas, acentos y orden
+        return new PostgreSQLContainer("postgres:18")
+                .withEnv("POSTGRES_INITDB_ARGS", "--encoding=UTF8 --locale=C");
     }
 }
