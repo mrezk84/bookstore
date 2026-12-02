@@ -14,7 +14,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /** Con servidor real: comprueba que los errores no se convierten en 401 ni filtran detalles internos. */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@Import(TestcontainersConfiguration.class)
+@Import(TestDatabaseConfiguration.class)
 class HttpErrorTests {
 
     @LocalServerPort int port;
