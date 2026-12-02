@@ -1,0 +1,122 @@
+package com.example.books;
+
+import com.example.books.model.Category;
+import com.example.books.repository.BookRepo;
+import com.example.books.repository.CategoryRepo;
+import com.jayway.jsonpath.JsonPath;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
+
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+@Import(TestcontainersConfiguration.class)
+@WithMockUser(roles = "ADMIN")
+class CatalogTests {
+
+    @Autowired MockMvc mvc;
+    @Autowired BookRepo books;
+    @Autowired CategoryRepo categories;
+    @Autowired JdbcTemplate jdbc;
+
+    long categoryId;
+
+    @BeforeEach
+    void data() {
+        books.deleteAll();
+        categories.deleteAll();
+        categoryId = categories.save(new Category(null, "Novela")).getId();
+    }
+
+    @Test
+    void idAndDatesAreAssignedByTheServer() throws Exception {
+        send(HttpMethod.POST, "/v1/books", book("9780000000011", categoryId)
+                .replaceFirst("\\{", "{\"id\":999,\"createdAt\":\"2000-01-01T00:00:00Z\","))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").value(org.hamcrest.Matchers.not(999)))
+                .andExpect(jsonPath("$.createdAt").value(org.hamcrest.Matchers.not("2000-01-01T00:00:00Z")))
+                .andExpect(jsonPath("$.category.name").value("Novela"))
+                .andExpect(jsonPath("$.enabled").value(true));
+    }
+
+    @Test
+    void updateKeepsTheCreationDate() throws Exception {
+        String created = send(HttpMethod.POST, "/v1/books", book("9780000000011", categoryId))
+                .andReturn().getResponse().getContentAsString();
+        Integer id = JsonPath.read(created, "$.id");
+        // Se lee de la base para comparar con la misma precisión
+        var createdAt = books.findById(id.longValue()).orElseThrow().getCreatedAt();
+
+        send(HttpMethod.PUT, "/v1/books/" + id, book("9780000000028", categoryId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.isbn").value("9780000000028"))
+                .andExpect(jsonPath("$.createdAt").value(createdAt.toString()));
+    }
+
+    @Test
+    void invalidBooksAreRejected() throws Exception {
+        for (String body : new String[]{
+                "{}",
+                book("123", categoryId),
+                book("9780000000011", categoryId).replace("15.50", "-1"),
+                book("9780000000011", 987654L),
+                book("9780000000011", categoryId).replace("{\"id\":" + categoryId + "}", "{}")}) {
+            send(HttpMethod.POST, "/v1/books", body)
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+        }
+    }
+
+    @Test
+    void duplicatesAreConflicts() throws Exception {
+        send(HttpMethod.POST, "/v1/books", book("9780000000011", categoryId)).andExpect(status().isCreated());
+        send(HttpMethod.POST, "/v1/books", book("9780000000011", categoryId)).andExpect(status().isConflict());
+        send(HttpMethod.POST, "/v1/categories", "{\"name\":\"NOVELA\"}").andExpect(status().isConflict());
+    }
+
+    @Test
+    void missingResourcesAreNotFound() throws Exception {
+        for (String url : new String[]{"/v1/books/987654", "/v1/categories/987654"}) {
+            mvc.perform(get(url)).andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("NOT_FOUND"));
+            mvc.perform(delete(url)).andExpect(status().isNotFound());
+        }
+        send(HttpMethod.PUT, "/v1/books/987654", book("9780000000011", categoryId))
+                .andExpect(status().isNotFound());
+        send(HttpMethod.PUT, "/v1/categories/987654", "{\"name\":\"Otra\"}").andExpect(status().isNotFound());
+    }
+
+    @Test
+    void databaseEnforcesTheRules() {
+        assertThatThrownBy(() -> jdbc.update("""
+                insert into books (isbn, title, author, price, stock, category_id)
+                values ('9780000000011', 't', 'a', 10, -1, ?)""", categoryId))
+                .isInstanceOf(DataIntegrityViolationException.class);
+    }
+
+    private ResultActions send(HttpMethod method, String url, String body) throws Exception {
+        return mvc.perform(request(method, url).contentType(MediaType.APPLICATION_JSON).content(body));
+    }
+
+    private static String book(String isbn, long categoryId) {
+        return """
+                {"isbn":"%s","title":"Título","author":"Autor","price":15.50,"stock":3,"category":{"id":%d}}"""
+                .formatted(isbn, categoryId);
+    }
+}
