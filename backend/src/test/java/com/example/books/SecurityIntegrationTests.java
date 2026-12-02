@@ -23,6 +23,7 @@ import org.springframework.security.oauth2.jwt.JwtClaimsSet;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
@@ -49,6 +50,7 @@ class SecurityIntegrationTests {
 
 
     @Autowired MockMvc mvc;
+    @Autowired JdbcTemplate jdbc;
     @Autowired BookRepo books;
     @Autowired CategoryRepo categories;
     @Autowired UserRepository users;
@@ -59,6 +61,7 @@ class SecurityIntegrationTests {
 
     @BeforeEach
     void data() {
+        TestData.clearSales(jdbc);
         books.deleteAll();
         categories.deleteAll();
         Category category = categories.save(new Category(null, "Novela"));

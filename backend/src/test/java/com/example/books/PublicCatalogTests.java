@@ -16,6 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.math.BigDecimal;
@@ -35,6 +36,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class PublicCatalogTests {
 
     @Autowired MockMvc mvc;
+    @Autowired JdbcTemplate jdbc;
     @Autowired BookRepo books;
     @Autowired CategoryRepo categories;
     @Autowired EntityManagerFactory entityManagerFactory;
@@ -46,6 +48,7 @@ class PublicCatalogTests {
 
     @BeforeEach
     void data() {
+        TestData.clearSales(jdbc);
         books.deleteAll();
         categories.deleteAll();
         novel = categories.save(new Category(null, "Novela"));
