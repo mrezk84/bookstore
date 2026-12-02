@@ -31,7 +31,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /** Contrato público de /api/v1/books y /api/v1/categories (RF-01 a RF-03). */
 @SpringBootTest(properties = "spring.jpa.properties.hibernate.generate_statistics=true")
 @AutoConfigureMockMvc
-@Import(TestcontainersConfiguration.class)
+@Import(TestDatabaseConfiguration.class)
 class PublicCatalogTests {
 
     @Autowired MockMvc mvc;

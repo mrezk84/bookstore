@@ -143,7 +143,16 @@ La API queda disponible en `http://localhost:8080`.
 ./mvnw test
 ```
 
-Las pruebas levantan un PostgreSQL desechable con Testcontainers (requiere Docker en ejecución) y no modifican tus datos.
+Las pruebas necesitan un PostgreSQL y **borran los datos** de la base que usan, nunca la de la aplicación. Hay dos opciones:
+
+- **Con Docker en ejecución** (por defecto): levantan un PostgreSQL desechable con Testcontainers.
+- **Con tu PostgreSQL instalado:** crea una base cuyo nombre termine en `_test` y pásala por variables de entorno. Si el nombre no termina en `_test`, las pruebas se niegan a ejecutarse.
+
+```bash
+createdb -h localhost -U postgres bookstore_test
+TEST_DB_URL=jdbc:postgresql://localhost:5432/bookstore_test \
+TEST_DB_PASSWORD='tu-contraseña' ./mvnw test
+```
 
 ## 🔌 API
 
