@@ -71,6 +71,7 @@ Como cliente quiero reunir libros antes de comprar.
 ### RF-11 · Gestionar libros
 - Puedo crear, editar, deshabilitar y volver a habilitar libros, y listar también los deshabilitados.
 - El ISBN es único (409 si se repite).
+- Todo libro pertenece a una categoría existente (obligatoria; si no, 400).
 - "Eliminar" deshabilita el libro: no se borra para preservar el historial.
 
 ### RF-12 · Gestionar categorías

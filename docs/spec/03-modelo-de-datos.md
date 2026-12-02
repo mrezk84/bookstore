@@ -4,6 +4,7 @@
 erDiagram
     USERS ||--o| CARTS : tiene
     USERS ||--o{ ORDERS : realiza
+    USERS |o--o{ CHAT_SESSIONS : conversa
     CATEGORIES ||--o{ BOOKS : agrupa
     CARTS ||--o{ CART_ITEMS : contiene
     BOOKS ||--o{ CART_ITEMS : referencia
@@ -64,21 +65,31 @@ erDiagram
         numeric unit_price
         int quantity
     }
+    CHAT_SESSIONS {
+        uuid id PK
+        bigint user_id FK "opcional"
+        varchar token_hash
+        varchar agent_session_id
+        int message_count
+        timestamptz created_at
+        timestamptz last_message_at
+    }
 ```
 
 ## Restricciones
 | Tabla | Regla |
 |---|---|
-| todas | `id` generado (`GENERATED ALWAYS AS IDENTITY`) |
+| todas, salvo `chat_sessions` | `id` generado (`GENERATED ALWAYS AS IDENTITY`) |
 | `users` | índice único sobre `lower(email)`; `role` ∈ {`CUSTOMER`, `ADMIN`}; `email` ≤ 254; `password_hash` ≤ 60; `full_name` ≤ 100 |
 | `categories` | índice único sobre `lower(name)`; `name` ≤ 50 |
-| `books` | `isbn` ISBN-13 (13 dígitos); `title` ≤ 200; `author` ≤ 150; `description` opcional (la API admite 5000 caracteres); `cover_url` opcional ≤ 500 (la API solo admite URL `http` o `https`); `price` `numeric(10,2) > 0`; `stock >= 0` |
+| `books` | `isbn` ISBN-13 (13 dígitos); `title` ≤ 200; `author` ≤ 150; `description` opcional (la API admite 5000 caracteres); `cover_url` opcional ≤ 500 (la API solo admite URL `http` o `https`); `price` `numeric(10,2) > 0`; `stock >= 0`; `category_id` obligatorio |
 | `carts` | `user_id` único |
 | `cart_items` | único (`cart_id`, `book_id`); `quantity > 0` |
 | `orders` | `total` `numeric(12,2)`; `shipping_name` ≤ 100; `shipping_address` ≤ 300 |
 | `order_items` | `quantity > 0`; `title` y `unit_price` son copias congeladas |
+| `chat_sessions` | `id` UUID; `user_id` opcional (nulo = conversación anónima); `token_hash` y `agent_session_id` obligatorios; no guarda el contenido de los mensajes. Ver [08](08-chatbot.md#datos) |
 
-Índices adicionales: `books(category_id)`, `orders(user_id, created_at desc)`, `orders(status)`.
+Índices adicionales: `books(category_id)`, `orders(user_id, created_at desc)`, `orders(status)`, `chat_sessions(last_message_at)` (borrado de inactivas).
 
 ## Ciclo de vida del pedido
 
@@ -105,4 +116,5 @@ El administrador también puede marcar `PENDING → PAID`. Pasar a `CANCELLED` r
 - `V1__schema.sql`: tablas, restricciones e índices.
 - `V2__seed_categories.sql`: categorías iniciales.
 - `V3__unicode_collation.sql`: collation ICU en títulos, autores y categorías, para que búsqueda y orden traten bien los acentos con cualquier locale del servidor.
+- `V4__chat_sessions.sql`: tabla `chat_sessions` (se añade en el hito M6).
 - `db/dev/R__sample_books.sql`: libros ficticios, solo con el perfil `dev`.

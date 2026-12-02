@@ -23,6 +23,7 @@ com.example.books
 ├── service/ (+ impl/)
 ├── repository/
 ├── model/
+├── validation/    # restricciones propias (p. ej. contraseña compatible con BCrypt)
 └── exception/
 ```
 
