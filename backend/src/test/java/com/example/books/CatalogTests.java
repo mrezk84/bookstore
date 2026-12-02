@@ -41,6 +41,7 @@ class CatalogTests {
 
     @BeforeEach
     void data() {
+        TestData.clearSales(jdbc);
         books.deleteAll();
         categories.deleteAll();
         categoryId = categories.save(new Category(null, "Novela")).getId();

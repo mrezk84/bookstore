@@ -46,6 +46,13 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         return problem(HttpStatus.NOT_FOUND, ex.getMessage(), "NOT_FOUND");
     }
 
+    @ExceptionHandler(ConflictException.class)
+    ProblemDetail conflict(ConflictException ex) {
+        ProblemDetail body = problem(HttpStatus.CONFLICT, ex.getMessage(), ex.getCode());
+        ex.getDetails().forEach(body::setProperty);
+        return body;
+    }
+
     @ExceptionHandler(InvalidReferenceException.class)
     ProblemDetail invalidReference(InvalidReferenceException ex) {
         ProblemDetail body = problem(HttpStatus.BAD_REQUEST, "Datos inválidos", "VALIDATION_ERROR");

@@ -34,6 +34,8 @@ public class WebSecurityConfig {
 
     private static final String[] PUBLIC_CATALOG = {
             "/api/v1/books", "/api/v1/books/*", "/api/v1/categories"};
+    private static final String[] CUSTOMER_AREA = {
+            "/api/v1/cart", "/api/v1/cart/**", "/api/v1/orders", "/api/v1/orders/**"};
     private static final String[] CATALOG_ADMIN = {"/v1/books/**", "/v1/categories/**"};
 
     @Bean
@@ -61,6 +63,7 @@ public class WebSecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/register", "/api/v1/auth/login").permitAll()
                         .requestMatchers(HttpMethod.GET, PUBLIC_CATALOG).permitAll()
                         .requestMatchers(HttpMethod.GET, "/actuator/health").permitAll()
+                        .requestMatchers(CUSTOMER_AREA).hasRole("CUSTOMER")
                         .requestMatchers(CATALOG_ADMIN).hasRole("ADMIN")
                         // Todo lo no declarado queda prohibido
                         .anyRequest().denyAll()

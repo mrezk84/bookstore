@@ -21,8 +21,8 @@ Cada hito termina con pruebas en verde y un pull request.
 **Hecho cuando:** el contrato de `/books` y `/categories` está probado.
 
 ## M3 · Carrito y pedidos (backend)
-- [ ] Carrito (RF-06)
-- [ ] Checkout transaccional, pago simulado, historial y cancelación (RF-07–10)
+- [x] Carrito (RF-06)
+- [x] Checkout transaccional, pago simulado, historial y cancelación (RF-07–10)
 
 **Hecho cuando:** la prueba de compra concurrente de la última unidad pasa.
 
