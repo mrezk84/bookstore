@@ -16,7 +16,7 @@ Cada hito termina con pruebas en verde y un pull request.
 **Hecho cuando:** las pruebas de permisos y autenticación pasan.
 
 ## M2 · Catálogo (backend)
-- [ ] Libros y categorías con DTOs, búsqueda, filtros y paginación (RF-01–03; T6, T10)
+- [x] Libros y categorías con DTOs, búsqueda, filtros y paginación (RF-01–03; T6, T10)
 
 **Hecho cuando:** el contrato de `/books` y `/categories` está probado.
 

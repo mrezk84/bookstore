@@ -1,61 +1,32 @@
 package com.example.books.controller;
 
-import com.example.books.model.Book;
+import com.example.books.dto.BookQuery;
+import com.example.books.dto.BookResponse;
+import com.example.books.dto.BookSummaryResponse;
+import com.example.books.dto.PageResponse;
 import com.example.books.service.BookService;
 import jakarta.validation.Valid;
-import lombok.AllArgsConstructor;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.HttpStatusCode;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
-
+/** Catálogo público. */
 @RestController
-@RequestMapping("/v1/books")
+@RequestMapping("/api/v1/books")
 @RequiredArgsConstructor
 public class BookController {
 
     private final BookService service;
 
-    /*public BookController(BookService service) {
-        this.service = service;
-    }*/
-
-    /*@GetMapping
-    public Book getBook() {
-        return service.validAndReturn(0);
-    }*/
-
-    @GetMapping()
-    public ResponseEntity<List<Book>> getAllBooks(){
-        List<Book> list=service.findAll();
-        return ResponseEntity.ok(list);
+    @GetMapping
+    public PageResponse<BookSummaryResponse> search(@Valid BookQuery query) {
+        return service.search(query);
     }
-
 
     @GetMapping("/{id}")
-    public ResponseEntity<Book> getBook(@PathVariable("id") Long id){
-        Book book = service.findById(id);
-        return ResponseEntity.ok(book);
-    }
-
-    @PostMapping
-    public ResponseEntity<Book> saveBook(@Valid @RequestBody Book book){
-        Book newBook= service.save(book);
-        return  ResponseEntity.status(HttpStatus.CREATED).body(newBook);
-    }
-
-    @PutMapping("/{id}")
-    public ResponseEntity<Book> updateBook(@PathVariable("id") Long id, @Valid @RequestBody Book book){
-        Book newBook= service.update(id,book);
-        return  ResponseEntity.ok(newBook);
-    }
-
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteBook(@PathVariable("id") Long id){
-      service.delete(id);
-        return ResponseEntity.noContent().build();
+    public BookResponse findById(@PathVariable("id") Long id) {
+        return service.findPublished(id);
     }
 }

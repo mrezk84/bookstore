@@ -72,7 +72,7 @@ erDiagram
 | todas | `id` generado (`GENERATED ALWAYS AS IDENTITY`) |
 | `users` | índice único sobre `lower(email)`; `role` ∈ {`CUSTOMER`, `ADMIN`}; `email` ≤ 254; `password_hash` ≤ 60; `full_name` ≤ 100 |
 | `categories` | índice único sobre `lower(name)`; `name` ≤ 50 |
-| `books` | `isbn` ISBN-13 (13 dígitos); `title` ≤ 200; `author` ≤ 150; `description` opcional; `cover_url` opcional ≤ 500; `price` `numeric(10,2) > 0`; `stock >= 0` |
+| `books` | `isbn` ISBN-13 (13 dígitos); `title` ≤ 200; `author` ≤ 150; `description` opcional (la API admite 5000 caracteres); `cover_url` opcional ≤ 500 (la API solo admite URL `http` o `https`); `price` `numeric(10,2) > 0`; `stock >= 0` |
 | `carts` | `user_id` único |
 | `cart_items` | único (`cart_id`, `book_id`); `quantity > 0` |
 | `orders` | `total` `numeric(12,2)`; `shipping_name` ≤ 100; `shipping_address` ≤ 300 |
@@ -104,4 +104,5 @@ El administrador también puede marcar `PENDING → PAID`. Pasar a `CANCELLED` r
 ## Migraciones (Flyway)
 - `V1__schema.sql`: tablas, restricciones e índices.
 - `V2__seed_categories.sql`: categorías iniciales.
+- `V3__unicode_collation.sql`: collation ICU en títulos, autores y categorías, para que búsqueda y orden traten bien los acentos con cualquier locale del servidor.
 - `db/dev/R__sample_books.sql`: libros ficticios, solo con el perfil `dev`.

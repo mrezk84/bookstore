@@ -78,11 +78,11 @@ sequenceDiagram
 | T3 | Usuario inexistente provocaba `NullPointerException` | `service/impl/UserServiceImpl.java` | M1 | ✅ |
 | T4 | `findById` devuelve objetos ficticios (id 999) en vez de 404 | `service/impl/*ServiceImpl.java` | M2 | ✅ |
 | T5 | Ids sin `@GeneratedValue` | `model/` | M1 | ✅ |
-| T6 | Entidades expuestas en la API, sin validación | `controller/` | M2 | Parcial: autenticación con DTOs; catálogo solo validado |
+| T6 | Entidades expuestas en la API, sin validación | `controller/` | M2 | ✅ |
 | T7 | `ddl-auto=update` en lugar de migraciones | `application.properties` | M1 | ✅ |
 | T8 | Versiones de Java contradictorias | `pom.xml` | M1 | ✅ |
 | T9 | Versión fija del driver PostgreSQL | `pom.xml` | M1 | ✅ |
-| T10 | Código comentado y `BookRepoImpl` sin uso | varios | M2 | Pendiente |
+| T10 | Código comentado y `BookRepoImpl` sin uso | varios | M2 | ✅ |
 
 Rutas relativas a `src/main/java/com/example/books/`, salvo `pom.xml` y `application.properties`.
 

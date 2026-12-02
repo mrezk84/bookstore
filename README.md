@@ -26,7 +26,7 @@
 **Bookstore** es una tienda de libros en línea. La meta es que cualquier persona pueda explorar un catálogo, que los clientes registrados compren y que un administrador gestione los libros, el stock y los pedidos. Un asistente conversacional ayudará a encontrar libros y a usar la tienda.
 
 > [!NOTE]
-> **Proyecto en desarrollo.** Hoy existe la API del backend: catálogo básico, cuentas de usuario y seguridad. Todavía no hay interfaz web ni compras.
+> **Proyecto en desarrollo.** Hoy existe la API del backend: catálogo con búsqueda, cuentas de usuario y seguridad. Todavía no hay interfaz web ni compras.
 
 ## 👥 ¿Quién la usa y qué podrá hacer?
 
@@ -52,7 +52,7 @@ El pago es **simulado**: no se cobra dinero ni se usa una pasarela de pago real.
 | Consultar, crear, editar y borrar libros y categorías | ✅ Disponible en la API |
 | Registro e inicio de sesión | ✅ Disponible en la API |
 | Permisos: solo el administrador modifica el catálogo | ✅ Disponible en la API |
-| Búsqueda, filtros y paginación | 🗓️ Planificado |
+| Búsqueda, filtros, orden y paginación del catálogo | ✅ Disponible en la API |
 | Carrito, compra y pedidos | 🗓️ Planificado |
 | Gestión de stock y pedidos | 🗓️ Planificado |
 | Interfaz web en Angular | 🗓️ Planificado |
@@ -151,13 +151,27 @@ Las pruebas levantan un PostgreSQL desechable con Testcontainers (requiere Docke
 |---|---|---|
 | `POST` | `/api/v1/auth/register` | 🌐 Público |
 | `POST` | `/api/v1/auth/login` | 🌐 Público |
-| `GET` | `/v1/books`, `/v1/books/{id}` | 🌐 Público |
-| `POST` `PUT` `DELETE` | `/v1/books/**` | 🔑 `ADMIN` |
-| `GET` | `/v1/categories`, `/v1/categories/{id}` | 🌐 Público |
+| `GET` | `/api/v1/books`, `/api/v1/books/{id}` | 🌐 Público |
+| `GET` | `/api/v1/categories` | 🌐 Público |
 | `GET` | `/actuator/health` | 🌐 Público |
+| `POST` `PUT` `DELETE` | `/v1/books/**` | 🔑 `ADMIN` |
 | `POST` `PUT` `DELETE` | `/v1/categories/**` | 🔑 `ADMIN` |
 
-Cualquier otra ruta está denegada. El [contrato completo previsto](docs/spec/04-api.md) incluye carrito, pedidos y administración.
+Cualquier otra ruta está denegada. Las rutas de escritura pasarán a `/api/v1/admin` en el hito M4. El [contrato completo previsto](docs/spec/04-api.md) incluye carrito, pedidos y administración.
+
+### Buscar en el catálogo
+
+| Parámetro | Descripción | Por defecto |
+|---|---|---|
+| `q` | Texto en título, autor o ISBN (máx. 100) | |
+| `categoryId` | Filtra por categoría | |
+| `sort` | `title`, `price` o `createdAt`, con `,asc` o `,desc` | `title,asc` |
+| `page` | Página, desde 0 | `0` |
+| `size` | Libros por página (máx. 100) | `12` |
+
+```bash
+curl -s 'localhost:8080/api/v1/books?q=faro&sort=price,desc&size=5'
+```
 
 <details>
 <summary><b>Ejemplo de uso</b></summary>
@@ -189,7 +203,7 @@ curl -s localhost:8080/v1/categories \
 
 curl -s localhost:8080/v1/books \
   -H "Authorization: Bearer <accessToken>" -H 'Content-Type: application/json' \
-  -d '{"isbn":"9780000000059","title":"Mi libro","author":"Autora","price":12.50,"stock":5,"category":{"id":1}}'
+  -d '{"isbn":"9780000000059","title":"Mi libro","author":"Autora","price":12.50,"stock":5,"categoryId":1}'
 ```
 
 </details>
@@ -234,7 +248,7 @@ bookstore/
 | Hito | Alcance | Estado |
 |---|---|---|
 | M1 | Base y seguridad | ✅ Completo |
-| M2 | Catálogo | ⏳ Pendiente |
+| M2 | Catálogo | ✅ Completo |
 | M3 | Carrito y pedidos | ⏳ Pendiente |
 | M4 | Administración | ⏳ Pendiente |
 | M5 | Frontend Angular | ⏳ Pendiente |
