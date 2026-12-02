@@ -35,7 +35,6 @@
 | GET | `/admin/orders` | 🔑 | 200 `Page<OrderSummary>` | | 14 |
 | GET | `/admin/orders/{id}` | 🔑 | 200 `Order` | 404 | 14 |
 | PATCH | `/admin/orders/{id}/status` | 🔑 | 200 `Order` | 404, 409 | 14 |
-
 | POST | `/chat/sessions` | 🌐 👤 | 201 `ChatSession` | 429, 503 | 16–18 |
 | POST | `/chat/sessions/{id}/messages` | 🌐 👤 | 200 `text/event-stream` | 404, 409, 429, 503 | 16–18 |
 | DELETE | `/chat/sessions/{id}` | 🌐 👤 | 204 | 404 | 16–18 |

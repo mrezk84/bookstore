@@ -23,13 +23,6 @@
 - **RNF-14** Logs con nivel configurable; SQL visible solo en el perfil de desarrollo.
 - **RNF-15** `/actuator/health` público; el resto de Actuator no se expone.
 
-## Chatbot
-- **RNF-22** La clave `ANTHROPIC_API_KEY` solo existe en el backend.
-- **RNF-23** Las herramientas del asistente son de solo lectura y la identidad la fija el backend, nunca el modelo.
-- **RNF-24** Hay límites de gasto, de frecuencia y un interruptor `CHAT_ENABLED` (ver [08](08-chatbot.md)).
-- **RNF-25** La UI avisa que se conversa con una IA y que los mensajes los procesa un tercero (Anthropic).
-- **RNF-26** Si el servicio de IA falla, el resto de la tienda sigue funcionando.
-
 ## Usabilidad
 - **RNF-16** Diseño responsive desde 360 px; formularios con etiquetas, foco visible y navegación por teclado.
 - **RNF-17** Estados de carga, vacío y error en cada pantalla.
@@ -39,3 +32,10 @@
 - **RNF-19** Pruebas de integración de la API contra PostgreSQL real (Testcontainers), incluyendo permisos por rol y checkout concurrente.
 - **RNF-20** Pruebas de frontend para servicios, interceptor, guards y formularios.
 - **RNF-21** CI en GitHub Actions que compile y pruebe ambos proyectos.
+
+## Chatbot
+- **RNF-22** La clave `ANTHROPIC_API_KEY` solo existe en el backend.
+- **RNF-23** Las herramientas del asistente son de solo lectura y la identidad la fija el backend, nunca el modelo.
+- **RNF-24** Hay límites de gasto, de frecuencia y un interruptor `CHAT_ENABLED` (ver [08](08-chatbot.md)).
+- **RNF-25** La UI avisa que se conversa con una IA y que los mensajes los procesa un tercero (Anthropic).
+- **RNF-26** Si el servicio de IA falla, el resto de la tienda sigue funcionando.

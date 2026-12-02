@@ -28,6 +28,8 @@ Angular 22 con componentes standalone, signals, `HttpClient`, formularios reacti
 
 `ChatWidget`: botón flotante disponible en todas las páginas, fuera de `/admin`. Usa `ChatService`, lee la respuesta en streaming con `fetch` (agrega el header `Authorization` por su cuenta, porque no pasa por los interceptores) y muestra el texto sin interpretar HTML. Al iniciar o cerrar sesión descarta la conversación.
 
+`OrderDetailPage` muestra "Pagar" (simulado) y "Cancelar" solo cuando el pedido está `PENDING`. `AdminOrderDetailPage` ofrece únicamente las transiciones válidas del [ciclo de vida](03-modelo-de-datos.md#ciclo-de-vida-del-pedido).
+
 Componentes compartidos: `Header`, `BookCard`, `Pagination`, `StatusBadge`, `EmptyState`, `ErrorMessage`.
 
 ## Pantallas principales
