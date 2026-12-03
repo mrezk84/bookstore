@@ -27,7 +27,7 @@ Cada hito termina con pruebas en verde y un pull request.
 **Hecho cuando:** la prueba de compra concurrente de la última unidad pasa.
 
 ## M4 · Administración (backend)
-- [ ] Libros, categorías, stock y pedidos (RF-11–14)
+- [x] Libros, categorías, stock y pedidos (RF-11–14)
 
 ## M5 · Frontend
 - [ ] `ng new` en `frontend/`, estructura, proxy y CI

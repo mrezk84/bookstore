@@ -1,6 +1,7 @@
 package com.example.books.dto;
 
 import jakarta.validation.constraints.Digits;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -16,7 +17,8 @@ public record BookRequest(
         @NotBlank @Size(max = 150) String author,
         @Size(max = 5000) String description,
         @NotNull @Positive @Digits(integer = 8, fraction = 2) BigDecimal price,
-        @NotNull @Min(0) Integer stock,
+        /* Obligatorio al crear; al editar no se acepta (el stock se ajusta con PATCH /admin/books/{id}/stock) */
+        @Min(0) @Max(1_000_000) Integer stock,
         // Solo http(s): evita esquemas como javascript: en la portada
         @Size(max = 500) @Pattern(regexp = "https?://\\S+", message = "debe ser una URL http o https")
         String coverUrl,

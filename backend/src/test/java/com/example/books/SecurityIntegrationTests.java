@@ -90,7 +90,7 @@ class SecurityIntegrationTests {
             "POST,/v1/books", "PUT,/v1/books/1", "PATCH,/v1/books/1", "DELETE,/v1/books/1",
             "POST,/v1/categories", "PUT,/v1/categories/1", "DELETE,/v1/categories/1"
     })
-    void writingRequiresAdmin(String method, String url) throws Exception {
+    void adminRoutesRequireAdmin(String method, String url) throws Exception {
         mvc.perform(request(HttpMethod.valueOf(method), url)
                         .contentType(MediaType.APPLICATION_JSON).content(bookJson()))
                 .andExpect(status().isUnauthorized())
@@ -108,26 +108,26 @@ class SecurityIntegrationTests {
     }
 
     @Test
-    void adminCanCreateUpdateAndDeleteBooks() throws Exception {
+    void adminCanCreateUpdateAndDisableBooks() throws Exception {
         String bearer = "Bearer " + adminToken();
-        String created = mvc.perform(post("/v1/books").header("Authorization", bearer)
+        String created = mvc.perform(post("/api/v1/admin/books").header("Authorization", bearer)
                         .contentType(MediaType.APPLICATION_JSON).content(bookJson()))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
         Integer newId = JsonPath.read(created, "$.id");
-        mvc.perform(put("/v1/books/" + newId).header("Authorization", bearer)
-                        .contentType(MediaType.APPLICATION_JSON).content(bookJson().replace("Nuevo", "Editado")))
+        mvc.perform(put("/api/v1/admin/books/" + newId).header("Authorization", bearer)
+                        .contentType(MediaType.APPLICATION_JSON).content(bookJson().replace("Nuevo", "Editado").replace(",\"stock\":2", "")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.title").value("Editado"));
-        mvc.perform(delete("/v1/books/" + newId).header("Authorization", bearer))
+        mvc.perform(delete("/api/v1/admin/books/" + newId).header("Authorization", bearer))
                 .andExpect(status().isNoContent());
     }
 
     @Test
     void deletingACategoryInUseIsAConflict() throws Exception {
-        mvc.perform(delete("/v1/categories/" + categoryId).header("Authorization", "Bearer " + adminToken()))
+        mvc.perform(delete("/api/v1/admin/categories/" + categoryId).header("Authorization", "Bearer " + adminToken()))
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.code").value("CONFLICT"));
+                .andExpect(jsonPath("$.code").value("CATEGORY_IN_USE"));
     }
 
     @Test
@@ -139,7 +139,7 @@ class SecurityIntegrationTests {
 
     @Test
     void basicAuthIsNoLongerAccepted() throws Exception {
-        mvc.perform(delete("/v1/books/1").header("Authorization",
+        mvc.perform(delete("/api/v1/admin/books/1").header("Authorization",
                         "Basic YWRtaW5AZXhhbXBsZS5jb206YWRtaW4tc29sby1wcnVlYmFz"))
                 .andExpect(status().isUnauthorized());
     }
@@ -220,11 +220,11 @@ class SecurityIntegrationTests {
 
     @Test
     void corsOnlyAllowsConfiguredOrigins() throws Exception {
-        mvc.perform(options("/v1/books/1").header("Origin", "http://localhost:4200")
+        mvc.perform(options("/api/v1/admin/books/1").header("Origin", "http://localhost:4200")
                         .header("Access-Control-Request-Method", "DELETE"))
                 .andExpect(status().isOk())
                 .andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:4200"));
-        mvc.perform(options("/v1/books/1").header("Origin", "http://malicioso.example")
+        mvc.perform(options("/api/v1/admin/books/1").header("Origin", "http://malicioso.example")
                         .header("Access-Control-Request-Method", "DELETE"))
                 .andExpect(status().isForbidden());
     }
@@ -238,9 +238,9 @@ class SecurityIntegrationTests {
     }
 
     private void assertRejected(String token) throws Exception {
-        mvc.perform(delete("/v1/books/" + bookId).header("Authorization", "Bearer " + token))
+        mvc.perform(delete("/api/v1/admin/books/" + bookId).header("Authorization", "Bearer " + token))
                 .andExpect(status().isUnauthorized());
-        assertThat(books.existsById(bookId)).isTrue();
+        assertThat(books.findById(bookId).orElseThrow().isEnabled()).isTrue();
     }
 
     private static String forge(JwtEncoder jwtEncoder, String issuer, Instant expiresAt) {

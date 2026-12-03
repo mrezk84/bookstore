@@ -1,10 +1,13 @@
 package com.example.books.service.impl;
 
+import com.example.books.dto.AdminBookQuery;
 import com.example.books.dto.BookQuery;
 import com.example.books.dto.BookRequest;
 import com.example.books.dto.BookResponse;
 import com.example.books.dto.BookSummaryResponse;
 import com.example.books.dto.PageResponse;
+import com.example.books.exception.ConflictException;
+import com.example.books.exception.ConstraintViolations;
 import com.example.books.exception.InvalidReferenceException;
 import com.example.books.exception.NotFoundException;
 import com.example.books.mapper.BookMapper;
@@ -15,8 +18,12 @@ import com.example.books.repository.BookSpecifications;
 import com.example.books.repository.CategoryRepo;
 import com.example.books.service.BookService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Instant;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -40,25 +47,67 @@ public class BookServiceImpl implements BookService {
     }
 
     @Override
+    public PageResponse<BookResponse> searchAll(AdminBookQuery query) {
+        var spec = BookSpecifications.admin(query.q(), query.categoryId(), query.enabled());
+        return PageResponse.from(repo.findAll(spec, query.pageable()).map(BookMapper::toResponse));
+    }
+
+    @Override
+    public BookResponse findById(Long id) {
+        return repo.findWithCategoryById(id).map(BookMapper::toResponse).orElseThrow(BookServiceImpl::notFound);
+    }
+
+    @Override
     @Transactional
     public BookResponse create(BookRequest request) {
+        if (request.stock() == null) {
+            throw new InvalidReferenceException("stock", "es obligatorio al crear un libro");
+        }
         Book book = new Book();
         BookMapper.apply(request, existingCategory(request.categoryId()), book);
-        return BookMapper.toResponse(repo.saveAndFlush(book));
+        book.setStock(request.stock());
+        return BookMapper.toResponse(save(book));
     }
 
     @Override
     @Transactional
     public BookResponse update(Long id, BookRequest request) {
+        if (request.stock() != null) {
+            throw new InvalidReferenceException("stock",
+                    "no se modifica al editar; usa PATCH /admin/books/{id}/stock");
+        }
         Book book = existingBook(id);
         BookMapper.apply(request, existingCategory(request.categoryId()), book);
-        return BookMapper.toResponse(repo.saveAndFlush(book));
+        return BookMapper.toResponse(save(book));
     }
 
     @Override
     @Transactional
-    public void delete(Long id) {
-        repo.delete(existingBook(id));
+    public void disable(Long id) {
+        existingBook(id).setEnabled(false);
+    }
+
+    @Override
+    @Transactional
+    public BookResponse adjustStock(Long id, int delta) {
+        if (repo.adjustStock(id, delta, Instant.now()) == 0) {
+            // Ninguna fila cambió: el libro no existe o el resultado habría sido negativo
+            var info = repo.findStockInfo(id).orElseThrow(BookServiceImpl::notFound);
+            throw new ConflictException("INSUFFICIENT_STOCK", "El stock no puede quedar negativo",
+                    Map.of("bookId", id, "availableStock", info.stock()));
+        }
+        return findById(id);
+    }
+
+    private Book save(Book book) {
+        try {
+            return repo.saveAndFlush(book);
+        } catch (DataIntegrityViolationException ex) {
+            if (ConstraintViolations.violates(ex, "books_isbn_key")) {
+                throw new ConflictException("ISBN_TAKEN", "Ya existe un libro con ese ISBN");
+            }
+            throw ex;
+        }
     }
 
     private Book existingBook(Long id) {

@@ -28,7 +28,6 @@ public final class BookMapper {
         book.setAuthor(request.author().strip());
         book.setDescription(request.description());
         book.setPrice(request.price());
-        book.setStock(request.stock());
         book.setCoverUrl(request.coverUrl());
         book.setCategory(category);
         if (request.enabled() != null) {

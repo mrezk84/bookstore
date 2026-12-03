@@ -163,10 +163,20 @@ TEST_DB_PASSWORD='tu-contraseña' ./mvnw test
 | `GET` | `/api/v1/books`, `/api/v1/books/{id}` | 🌐 Público |
 | `GET` | `/api/v1/categories` | 🌐 Público |
 | `GET` | `/actuator/health` | 🌐 Público |
-| `POST` `PUT` `DELETE` | `/v1/books/**` | 🔑 `ADMIN` |
-| `POST` `PUT` `DELETE` | `/v1/categories/**` | 🔑 `ADMIN` |
+| `GET` `POST` `PUT` `DELETE` | `/api/v1/cart/**` | 👤 `CUSTOMER` |
+| `GET` `POST` | `/api/v1/orders/**` | 👤 `CUSTOMER` |
+| `GET` `POST` `PUT` `DELETE` `PATCH` | `/api/v1/admin/books/**` | 🔑 `ADMIN` |
+| `POST` `PUT` `DELETE` | `/api/v1/admin/categories/**` | 🔑 `ADMIN` |
+| `GET` `PATCH` | `/api/v1/admin/orders/**` | 🔑 `ADMIN` |
 
-Cualquier otra ruta está denegada. Las rutas de escritura pasarán a `/api/v1/admin` en el hito M4. El [contrato completo previsto](docs/spec/04-api.md) incluye carrito, pedidos y administración.
+Cualquier otra ruta está denegada. El [contrato completo](docs/spec/04-api.md) detalla cuerpos, errores y códigos.
+
+### Administración
+
+- `DELETE /api/v1/admin/books/{id}` **deshabilita** el libro (no lo borra, para conservar el historial); se vuelve a habilitar con `PUT` y `"enabled": true`.
+- El `stock` solo se envía al crear. Después se ajusta de forma relativa con `PATCH /api/v1/admin/books/{id}/stock` y `{"delta": -2}`; nunca queda negativo (409).
+- Una categoría con libros no se puede eliminar (409 `CATEGORY_IN_USE`).
+- `PATCH /api/v1/admin/orders/{id}/status` aplica el ciclo de vida del pedido; cancelar repone el stock.
 
 ### Buscar en el catálogo
 
@@ -206,11 +216,11 @@ curl -s localhost:8080/api/v1/auth/login \
 Crear una categoría y un libro:
 
 ```bash
-curl -s localhost:8080/v1/categories \
+curl -s localhost:8080/api/v1/admin/categories \
   -H "Authorization: Bearer <accessToken>" -H 'Content-Type: application/json' \
   -d '{"name":"Ensayo"}'
 
-curl -s localhost:8080/v1/books \
+curl -s localhost:8080/api/v1/admin/books \
   -H "Authorization: Bearer <accessToken>" -H 'Content-Type: application/json' \
   -d '{"isbn":"9780000000059","title":"Mi libro","author":"Autora","price":12.50,"stock":5,"categoryId":1}'
 ```
@@ -258,8 +268,8 @@ bookstore/
 |---|---|---|
 | M1 | Base y seguridad | ✅ Completo |
 | M2 | Catálogo | ✅ Completo |
-| M3 | Carrito y pedidos | ⏳ Pendiente |
-| M4 | Administración | ⏳ Pendiente |
+| M3 | Carrito y pedidos | ✅ Completo |
+| M4 | Administración | ✅ Completo |
 | M5 | Frontend Angular | ⏳ Pendiente |
 | M6 | Chatbot | ⏳ Pendiente |
 | M7 | Cierre y despliegue local | ⏳ Pendiente |
