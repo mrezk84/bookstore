@@ -14,12 +14,25 @@ public final class OrderMapper {
     }
 
     public static OrderSummaryResponse toSummary(Order order) {
-        return new OrderSummaryResponse(order.getId(), order.getStatus(), order.getTotal(), order.getCreatedAt());
+        return new OrderSummaryResponse(order.getId(), order.getStatus(), order.getTotal(), order.getCreatedAt(), null);
+    }
+
+    public static OrderSummaryResponse toAdminSummary(Order order) {
+        return new OrderSummaryResponse(order.getId(), order.getStatus(), order.getTotal(), order.getCreatedAt(),
+                order.getUser().getEmail());
     }
 
     public static OrderResponse toResponse(Order order) {
+        return build(order, null);
+    }
+
+    public static OrderResponse toAdminResponse(Order order) {
+        return build(order, order.getUser().getEmail());
+    }
+
+    private static OrderResponse build(Order order, String customerEmail) {
         return new OrderResponse(order.getId(), order.getStatus(), order.getTotal(), order.getCreatedAt(),
-                order.getShippingName(), order.getShippingAddress(),
+                customerEmail, order.getShippingName(), order.getShippingAddress(),
                 order.getItems().stream().map(OrderMapper::toItem).toList());
     }
 

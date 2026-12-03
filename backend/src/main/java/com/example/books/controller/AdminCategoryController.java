@@ -15,9 +15,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Escritura de categorías (solo ADMIN). La ruta pasa a /api/v1/admin/categories en el hito M4. */
+/** Gestión de categorías (solo ADMIN): RF-12. */
 @RestController
-@RequestMapping("/v1/categories")
+@RequestMapping("/api/v1/admin/categories")
 @RequiredArgsConstructor
 public class AdminCategoryController {
 

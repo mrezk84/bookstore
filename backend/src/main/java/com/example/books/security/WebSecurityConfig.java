@@ -37,7 +37,7 @@ public class WebSecurityConfig {
             "/api/v1/books", "/api/v1/books/*", "/api/v1/categories"};
     private static final String[] CUSTOMER_AREA = {
             "/api/v1/cart", "/api/v1/cart/**", "/api/v1/orders", "/api/v1/orders/**"};
-    private static final String[] CATALOG_ADMIN = {"/v1/books/**", "/v1/categories/**"};
+    private static final String ADMIN_AREA = "/api/v1/admin/**";
 
     /** Swagger UI necesita cargar sus propios scripts y estilos, por eso tiene una CSP menos estricta. */
     @Bean
@@ -79,7 +79,7 @@ public class WebSecurityConfig {
                         .requestMatchers(HttpMethod.GET, PUBLIC_CATALOG).permitAll()
                         .requestMatchers(HttpMethod.GET, "/actuator/health").permitAll()
                         .requestMatchers(CUSTOMER_AREA).hasRole("CUSTOMER")
-                        .requestMatchers(CATALOG_ADMIN).hasRole("ADMIN")
+                        .requestMatchers(ADMIN_AREA).hasRole("ADMIN")
                         // Todo lo no declarado queda prohibido
                         .anyRequest().denyAll()
                 )

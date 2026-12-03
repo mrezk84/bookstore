@@ -24,6 +24,9 @@ public interface BookRepo extends JpaRepository<Book, Long>, JpaSpecificationExe
     @EntityGraph(attributePaths = "category")
     Optional<Book> findByIdAndEnabledTrue(Long id);
 
+    @EntityGraph(attributePaths = "category")
+    Optional<Book> findWithCategoryById(Long id);
+
     /**
      * Descuento atómico: no afecta ninguna fila si el libro está deshabilitado o no alcanza el stock.
      * Devuelve las filas afectadas (0 o 1).
@@ -36,6 +39,15 @@ public interface BookRepo extends JpaRepository<Book, Long>, JpaSpecificationExe
     @Modifying
     @Query("update Book b set b.stock = b.stock + :quantity, b.updatedAt = :now where b.id = :id")
     int incrementStock(@Param("id") Long id, @Param("quantity") int quantity, @Param("now") Instant now);
+
+    /**
+     * Ajuste relativo y atómico: no afecta ninguna fila si el libro no existe o si el resultado sería negativo.
+     * Devuelve las filas afectadas (0 o 1).
+     */
+    @Modifying
+    @Query("update Book b set b.stock = b.stock + :delta, b.updatedAt = :now "
+            + "where b.id = :id and b.stock + :delta >= 0")
+    int adjustStock(@Param("id") Long id, @Param("delta") int delta, @Param("now") Instant now);
 
     /** Lectura directa (consulta escalar): no devuelve la entidad guardada en la caché de la sesión. */
     @Query("select new com.example.books.repository.StockInfo(b.stock, b.enabled) from Book b where b.id = :id")

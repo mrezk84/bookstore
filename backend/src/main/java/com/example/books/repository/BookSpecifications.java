@@ -18,9 +18,20 @@ public final class BookSpecifications {
 
     /** Libros visibles al público, filtrados por texto (título, autor o ISBN) y categoría. */
     public static Specification<Book> publicCatalog(String text, Long categoryId) {
+        return catalog(text, categoryId, true);
+    }
+
+    /** Todos los libros para el administrador; {@code enabled} nulo no filtra por estado. */
+    public static Specification<Book> admin(String text, Long categoryId, Boolean enabled) {
+        return catalog(text, categoryId, enabled);
+    }
+
+    private static Specification<Book> catalog(String text, Long categoryId, Boolean enabled) {
         return (book, query, cb) -> {
             List<Predicate> filters = new ArrayList<>();
-            filters.add(cb.isTrue(book.get("enabled")));
+            if (enabled != null) {
+                filters.add(cb.equal(book.get("enabled"), enabled));
+            }
             if (categoryId != null) {
                 filters.add(cb.equal(book.get("category").get("id"), categoryId));
             }

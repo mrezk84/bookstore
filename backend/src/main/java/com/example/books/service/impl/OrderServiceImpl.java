@@ -1,5 +1,6 @@
 package com.example.books.service.impl;
 
+import com.example.books.dto.AdminOrderQuery;
 import com.example.books.dto.CheckoutRequest;
 import com.example.books.dto.OrderResponse;
 import com.example.books.dto.OrderSummaryResponse;
@@ -121,11 +122,43 @@ public class OrderServiceImpl implements OrderService {
             throw invalidTransition(order, OrderStatus.CANCELLED);
         }
         order.setStatus(OrderStatus.CANCELLED);
+        restock(order);
+        return OrderMapper.toResponse(order);
+    }
+
+    @Override
+    public PageResponse<OrderSummaryResponse> listAll(AdminOrderQuery query) {
+        var pageable = query.pageQuery().pageable(DEFAULT_PAGE_SIZE, NEWEST_FIRST);
+        var page = query.status() == null ? orders.findBy(pageable) : orders.findByStatus(query.status(), pageable);
+        return PageResponse.from(page.map(OrderMapper::toAdminSummary));
+    }
+
+    @Override
+    public OrderResponse getAny(Long orderId) {
+        return orders.findWithUserAndItemsById(orderId)
+                .map(OrderMapper::toAdminResponse)
+                .orElseThrow(OrderServiceImpl::notFound);
+    }
+
+    @Override
+    @Transactional
+    public OrderResponse updateStatus(Long orderId, OrderStatus status) {
+        // El bloqueo impide que dos cancelaciones simultáneas repongan el stock dos veces
+        Order order = orders.lockById(orderId).orElseThrow(OrderServiceImpl::notFound);
+        requireTransition(order, status);
+        order.setStatus(status);
+        if (status == OrderStatus.CANCELLED) {
+            restock(order);
+        }
+        return OrderMapper.toAdminResponse(order);
+    }
+
+    /** Orden por id de libro para que reposiciones simultáneas no se bloqueen entre sí. */
+    private void restock(Order order) {
         Instant now = Instant.now();
         order.getItems().stream()
                 .sorted(Comparator.comparing(OrderItem::getBookId))
                 .forEach(item -> books.incrementStock(item.getBookId(), item.getQuantity(), now));
-        return OrderMapper.toResponse(order);
     }
 
     private Order lockedOrder(Long userId, Long orderId) {
