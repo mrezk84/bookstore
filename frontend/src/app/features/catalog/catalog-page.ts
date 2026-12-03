@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, ElementRef, computed, inject, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { BehaviorSubject, combineLatest, distinctUntilChanged, map, of, switchMap } from 'rxjs';
@@ -28,7 +28,7 @@ const SORTS = [
         <div>
           <h1>Saca un tomo del estante.</h1>
           <p>Elige una sección por su lomo o busca por título, autor o ISBN.</p>
-          <button type="button" (click)="catalog.scrollIntoView()">Ver todo el catálogo</button>
+          <button type="button" (click)="showCatalog()">Ver todo el catálogo</button>
         </div>
         <app-category-shelf [categories]="categories()?.data ?? []" />
       </section>
@@ -45,7 +45,7 @@ const SORTS = [
         }
       }
     }
-    <div #catalog [class.with-sidebar]="!isHome()">
+    <div [class.with-sidebar]="!isHome()">
       @if (!isHome()) {
         <nav class="panel sidebar" aria-label="Filtrar por categoría">
           <h2>Categorías</h2>
@@ -66,7 +66,7 @@ const SORTS = [
         <div class="results-head">
           <div>
             @if (isHome()) {
-              <h2>Todo el catálogo</h2>
+              <h2 #catalogTitle tabindex="-1">Todo el catálogo</h2>
             } @else {
               <h1>Resultados</h1>
             }
@@ -127,6 +127,7 @@ export class CatalogPage {
   private readonly router = inject(Router);
   private readonly refresh = new BehaviorSubject<void>(undefined);
   protected readonly sorts = SORTS;
+  private readonly catalogTitle = viewChild<ElementRef<HTMLElement>>('catalogTitle');
 
   /** Los filtros viven en la URL. */
   private readonly filters$ = this.route.queryParamMap.pipe(
@@ -155,12 +156,22 @@ export class CatalogPage {
     return !q && !categoryId && page === 0;
   });
   protected readonly news = toSignal(
-    this.filters$.pipe(
-      map(({ q, categoryId, page }) => !q && !categoryId && page === 0),
-      distinctUntilChanged(),
-      switchMap((home) => (home ? toLoadable(this.bookService.list({ sort: 'createdAt,desc' })) : of(null))),
+    combineLatest([
+      this.filters$.pipe(
+        map(({ q, categoryId, page }) => !q && !categoryId && page === 0),
+        distinctUntilChanged(),
+      ),
+      this.refresh,
+    ]).pipe(
+      switchMap(([home]) => (home ? toLoadable(this.bookService.list({ sort: 'createdAt,desc' })) : of(null))),
     ),
   );
+
+  protected showCatalog(): void {
+    const title = this.catalogTitle()?.nativeElement;
+    title?.focus({ preventScroll: true });
+    title?.scrollIntoView?.();
+  }
 
   protected navigate(queryParams: Record<string, string | number | null>): void {
     void this.router.navigate([], { relativeTo: this.route, queryParams, queryParamsHandling: 'merge' });

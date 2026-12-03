@@ -255,6 +255,25 @@ describe('páginas', () => {
     expect(page.querySelector<HTMLInputElement>('[formcontrolname="delta"]')!.value).toBe('');
   });
 
+  it('reintentar en la portada vuelve a pedir las novedades', async () => {
+    const page = await open('/');
+    const failed = { status: 500, statusText: 'Server Error' };
+    http.match((r) => r.url === '/api/v1/books').forEach((r) => r.flush({}, failed));
+    http.expectOne('/api/v1/categories').flush([category]);
+    await settle();
+    page.querySelector<HTMLButtonElement>('app-error-message button')!.click();
+    const retried = http.match((r) => r.url === '/api/v1/books');
+    expect(retried.map((r) => r.request.params.get('sort')).sort()).toEqual(['createdAt,desc', 'title,asc']);
+  });
+
+  it('"Ver todo el catálogo" lleva el foco al encabezado', async () => {
+    const page = await open('/');
+    document.body.append(page);
+    [...page.querySelectorAll('button')].find((b) => b.textContent!.includes('Ver todo'))!.click();
+    expect(document.activeElement?.textContent).toBe('Todo el catálogo');
+    page.remove();
+  });
+
   it.each([
     ['PENDING', ['Marcar pagado', 'Cancelar pedido']],
     ['PAID', ['Marcar enviado', 'Cancelar pedido']],

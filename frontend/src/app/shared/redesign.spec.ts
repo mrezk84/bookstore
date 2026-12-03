@@ -21,6 +21,10 @@ describe('rediseño', () => {
     sessionStorage.clear();
   });
 
+  afterEach(() => {
+    TestBed.inject(HttpTestingController).verify();
+  });
+
   async function card(available = true) {
     const fixture = TestBed.createComponent(BookCard);
     fixture.componentRef.setInput('book', { ...book, available });
@@ -95,6 +99,8 @@ describe('rediseño', () => {
     select.dispatchEvent(new Event('change'));
     root.querySelector<HTMLButtonElement>('button.buy')!.click();
     expect(http.expectOne('/api/v1/cart/items').request.body).toEqual({ bookId: 3, quantity: 3 });
+    // Carga automática del carrito al haber un cliente con sesión
+    http.match('/api/v1/cart').forEach((r) => r.flush({ items: [], total: 0 }));
   });
 
   it('cada lomo de la estantería lleva a su categoría', async () => {
