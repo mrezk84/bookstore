@@ -16,7 +16,7 @@ import { ErrorMessage } from '../../shared/error-message';
 
 @Component({
   selector: 'app-book-detail-page',
-  imports: [CurrencyPipe, RouterLink, EmptyState, ErrorMessage],
+  imports: [CurrencyPipe, RouterLink, BookCover, EmptyState, ErrorMessage],
   template: `
     @let state = book();
     @if (!state || state.loading) {
