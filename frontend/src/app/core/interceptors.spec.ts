@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { ApiError } from './api-error';
 import { AuthService } from './auth.service';
+import { BookService } from './book.service';
 import { CategoryService } from './category.service';
 import { setup, storeSession } from './testing';
 
@@ -72,5 +73,22 @@ describe('interceptores', () => {
     });
     old.flush({}, { status: 401, statusText: 'Unauthorized' });
     expect(auth.token()).toBe('token-2');
+  });
+
+  it('lee el catálogo sin token y el administrador sí lo envía', () => {
+    const http = setup();
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate');
+    const books = TestBed.inject(BookService);
+    books.list({ sort: 'createdAt,desc' }).subscribe({ error: () => undefined });
+    books.get(3).subscribe();
+    const list = http.expectOne((r) => r.url === '/api/v1/books');
+    expect(list.request.headers.has('Authorization')).toBe(false);
+    expect(http.expectOne('/api/v1/books/3').request.headers.has('Authorization')).toBe(false);
+    list.flush({}, { status: 401, statusText: 'Unauthorized' });
+    expect(TestBed.inject(AuthService).isLoggedIn()).toBe(true);
+    expect(navigate).not.toHaveBeenCalled();
+
+    books.adminGet(3).subscribe();
+    expect(http.expectOne('/api/v1/admin/books/3').request.headers.get('Authorization')).toBe('Bearer token-1');
   });
 });

@@ -20,7 +20,7 @@ Angular 22 con componentes standalone, signals, `HttpClient`, formularios reacti
 | Elemento | Responsabilidad |
 |---|---|
 | `AuthService` | Login, registro, logout; signals `currentUser`, `isLoggedIn`, `isAdmin`; restaura la sesión y descarta tokens vencidos |
-| `authInterceptor` | Agrega `Authorization: Bearer` solo en peticiones a la API propia; la lectura pública de categorías va sin token |
+| `authInterceptor` | Agrega `Authorization: Bearer` solo en peticiones a la API propia; las lecturas públicas de libros y categorías van sin token |
 | `errorInterceptor` | Ante 401 (salvo en login, lecturas sin token o respuestas de una sesión anterior) cierra sesión y redirige con `returnUrl`; normaliza `ProblemDetail` |
 | `customerGuard`, `adminGuard`, `guestGuard` | `CanActivateFn` que devuelven `UrlTree` al redirigir |
 | `CartService` | Signal con el carrito devuelto por el servidor; `itemCount` y `total` derivados; se vacía al cerrar sesión |

@@ -1,7 +1,8 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { environment } from '../../environments/environment';
 import { toParams } from './http-params';
+import { ANONYMOUS } from './interceptors';
 import { Book, BookRequest, BookSummary, Page } from './models';
 
 export interface BookFilters {
@@ -12,6 +13,8 @@ export interface BookFilters {
   enabled?: boolean | null;
 }
 
+const anonymous = () => new HttpContext().set(ANONYMOUS, true);
+
 @Injectable({ providedIn: 'root' })
 export class BookService {
   private readonly http = inject(HttpClient);
@@ -19,11 +22,11 @@ export class BookService {
   private readonly adminUrl = `${environment.apiUrl}/admin/books`;
 
   list(filters: BookFilters) {
-    return this.http.get<Page<BookSummary>>(this.url, { params: toParams(filters) });
+    return this.http.get<Page<BookSummary>>(this.url, { params: toParams(filters), context: anonymous() });
   }
 
   get(id: number) {
-    return this.http.get<Book>(`${this.url}/${id}`);
+    return this.http.get<Book>(`${this.url}/${id}`, { context: anonymous() });
   }
 
   adminList(filters: BookFilters) {
