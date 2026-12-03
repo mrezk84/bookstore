@@ -47,9 +47,9 @@ Tienda de libros en línea donde cualquier persona puede explorar el catálogo, 
 ## Decisiones por confirmar
 | # | Tema | Propuesta del spec |
 |---|---|---|
-| D1 | Moneda a mostrar | USD, configurable en el frontend |
+| D1 | Moneda a mostrar | ✅ **Decidido:** USD, configurable en el frontend |
 | D2 | Base de datos local | ✅ **Decidido:** base nueva `bookstore`, sin migrar los datos de `books` |
-| D3 | Almacenamiento del token | `sessionStorage` (ver RNF-04) |
+| D3 | Almacenamiento del token | ✅ **Decidido:** `sessionStorage` (ver RNF-04) |
 | D4 | Pago | Simulado por el propio cliente (`POST /orders/{id}/pay`) |
 | D5 | Integración del chatbot | Managed Agents; alternativa: Messages API |
 | D6 | Modelo del chatbot | `claude-opus-5-5`; `claude-haiku-5-5` es mucho más barato |

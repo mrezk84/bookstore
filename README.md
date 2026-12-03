@@ -9,7 +9,8 @@
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
 ![JWT](https://img.shields.io/badge/Auth-JWT-000000?logo=jsonwebtokens&logoColor=white)
 [![Backend](https://github.com/mrezk84/bookstore/actions/workflows/backend.yml/badge.svg)](https://github.com/mrezk84/bookstore/actions/workflows/backend.yml)
-![Angular](https://img.shields.io/badge/Angular_22-pendiente-lightgrey?logo=angular&logoColor=white)
+![Angular](https://img.shields.io/badge/Angular-22-DD0031?logo=angular&logoColor=white)
+[![Frontend](https://github.com/mrezk84/bookstore/actions/workflows/frontend.yml/badge.svg)](https://github.com/mrezk84/bookstore/actions/workflows/frontend.yml)
 
 [¿De qué se trata?](#-de-qué-se-trata) ·
 [Estado actual](#-estado-actual) ·
@@ -26,7 +27,7 @@
 **Bookstore** es una tienda de libros en línea. La meta es que cualquier persona pueda explorar un catálogo, que los clientes registrados compren y que un administrador gestione los libros, el stock y los pedidos. Un asistente conversacional ayudará a encontrar libros y a usar la tienda.
 
 > [!NOTE]
-> **Proyecto en desarrollo.** Hoy existe la API del backend: catálogo con búsqueda, cuentas de usuario y seguridad. Todavía no hay interfaz web ni compras.
+> **Proyecto en desarrollo.** Ya funcionan la API y la interfaz web: catálogo, cuentas, compras con pago simulado y administración. Falta el asistente.
 
 ## 👥 ¿Quién la usa y qué podrá hacer?
 
@@ -49,24 +50,24 @@ El pago es **simulado**: no se cobra dinero ni se usa una pasarela de pago real.
 
 | Funcionalidad | Estado |
 |---|---|
-| Consultar, crear, editar y borrar libros y categorías | ✅ Disponible en la API |
-| Registro e inicio de sesión | ✅ Disponible en la API |
-| Permisos: solo el administrador modifica el catálogo | ✅ Disponible en la API |
-| Búsqueda, filtros, orden y paginación del catálogo | ✅ Disponible en la API |
-| Carrito, compra y pedidos | 🗓️ Planificado |
-| Gestión de stock y pedidos | 🗓️ Planificado |
-| Interfaz web en Angular | 🗓️ Planificado |
+| Consultar, crear, editar y borrar libros y categorías | ✅ Disponible |
+| Registro e inicio de sesión | ✅ Disponible |
+| Permisos: solo el administrador modifica el catálogo | ✅ Disponible |
+| Búsqueda, filtros, orden y paginación del catálogo | ✅ Disponible |
+| Carrito, compra y pedidos | ✅ Disponible |
+| Gestión de stock y pedidos | ✅ Disponible |
+| Interfaz web en Angular | ✅ Disponible |
 | [Asistente de ayuda con Claude](docs/spec/08-chatbot.md) | 📝 Diseñado, sin implementar |
 
 El proyecto sigue un enfoque guiado por [especificación](docs/spec/README.md): primero se define cada funcionalidad y después se implementa.
 
 ## 🏛️ Arquitectura
 
-La interfaz web hablará con una API REST, que aplica los permisos y guarda los datos en PostgreSQL. Las líneas punteadas indican lo que falta construir.
+La interfaz web habla con una API REST, que aplica los permisos y guarda los datos en PostgreSQL. Las líneas punteadas indican lo que falta construir.
 
 ```mermaid
 flowchart LR
-    W["Angular<br/><i>planificado</i>"] -. "REST + JWT" .-> S
+    W["Angular"] -- "REST + JWT" --> S
     subgraph API["Spring Boot"]
         S["Spring Security"] --> C["Controllers"] --> V["Services"] --> R["Repositories"]
     end
@@ -79,6 +80,7 @@ flowchart LR
 ### Requisitos
 
 - Java 25
+- Node `^22.22.3`, `^24.15.0` o `>=26`, para el frontend
 - PostgreSQL instalado, o Docker para levantarlo con Compose
 - Docker, para ejecutar las pruebas
 
@@ -137,11 +139,26 @@ El perfil `dev` carga libros de ejemplo y muestra el SQL. Para arrancar sin ello
 
 La API queda disponible en `http://localhost:8080`.
 
-### 5. Probar
+### 5. Arrancar el frontend
+
+En otra terminal:
 
 ```bash
+cd frontend
+npm ci
+npm start
+```
+
+Abre `http://localhost:4200`. Más detalles en [frontend/README.md](frontend/README.md).
+
+### 6. Probar
+
+```bash
+cd backend
 ./mvnw test
 ```
+
+Las del frontend: `cd frontend && npm test -- --watch=false`.
 
 Las pruebas necesitan un PostgreSQL y **borran los datos** de la base que usan, nunca la de la aplicación. Hay dos opciones:
 
@@ -244,7 +261,7 @@ curl -s localhost:8080/api/v1/admin/books \
 ```
 bookstore/
 ├── backend/        # API Spring Boot
-├── frontend/       # Aplicación Angular (pendiente)
+├── frontend/       # Aplicación Angular
 └── docs/spec/      # Especificación del proyecto
 ```
 
@@ -270,6 +287,6 @@ bookstore/
 | M2 | Catálogo | ✅ Completo |
 | M3 | Carrito y pedidos | ✅ Completo |
 | M4 | Administración | ✅ Completo |
-| M5 | Frontend Angular | ⏳ Pendiente |
+| M5 | Frontend Angular | ✅ Completo |
 | M6 | Chatbot | ⏳ Pendiente |
 | M7 | Cierre y despliegue local | ⏳ Pendiente |

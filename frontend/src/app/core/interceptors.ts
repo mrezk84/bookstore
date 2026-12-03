@@ -1,0 +1,32 @@
+import { HttpInterceptorFn } from '@angular/common/http';
+import { inject } from '@angular/core';
+import { Router } from '@angular/router';
+import { catchError, throwError } from 'rxjs';
+import { environment } from '../../environments/environment';
+import { ApiError } from './api-error';
+import { AuthService } from './auth.service';
+import { safeReturnUrl } from './return-url';
+
+const isApiUrl = (url: string) => url.startsWith(`${environment.apiUrl}/`);
+
+export const authInterceptor: HttpInterceptorFn = (req, next) => {
+  const token = isApiUrl(req.url) ? inject(AuthService).token() : null;
+  return next(token ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : req);
+};
+
+export const errorInterceptor: HttpInterceptorFn = (req, next) => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+  return next(req).pipe(
+    catchError((error: unknown) => {
+      const apiError = ApiError.from(error);
+      if (apiError.status === 401 && isApiUrl(req.url) && !req.url.endsWith('/auth/login')) {
+        auth.logout();
+        if (!router.url.startsWith('/login')) {
+          void router.navigate(['/login'], { queryParams: { returnUrl: safeReturnUrl(router.url) } });
+        }
+      }
+      return throwError(() => apiError);
+    }),
+  );
+};
