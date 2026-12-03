@@ -2,7 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ApiError } from '../../core/api-error';
-import { AuthService } from '../../core/auth.service';
+import { AuthService, RegistrationLoginError } from '../../core/auth.service';
 import { applyServerErrors, errorText, maxBytes, notBlank } from '../../core/forms';
 import { safeReturnUrl } from '../../core/return-url';
 import { ErrorMessage } from '../../shared/error-message';
@@ -59,9 +59,11 @@ export class RegisterPage {
         const returnUrl = safeReturnUrl(this.route.snapshot.queryParamMap.get('returnUrl'));
         void this.router.navigateByUrl(returnUrl ?? '/');
       },
-      error: (error: ApiError) => {
+      error: (error: ApiError | RegistrationLoginError) => {
         this.pending.set(false);
-        if (error.code === 'EMAIL_TAKEN') {
+        if (error instanceof RegistrationLoginError) {
+          this.error.set(error.message);
+        } else if (error.code === 'EMAIL_TAKEN') {
           this.form.controls.email.setErrors({ server: error.detail });
           this.error.set(error.detail);
         } else {

@@ -63,6 +63,7 @@ export class BookDetailPage {
   protected readonly auth = inject(AuthService);
   private readonly cart = inject(CartService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   private readonly bookService = inject(BookService);
   private readonly refresh = new BehaviorSubject<void>(undefined);
   protected readonly adding = signal(false);
@@ -70,7 +71,7 @@ export class BookDetailPage {
   protected readonly error = signal<string | null>(null);
 
   protected readonly book = toSignal(
-    combineLatest([inject(ActivatedRoute).paramMap, this.refresh]).pipe(
+    combineLatest([this.route.paramMap, this.refresh]).pipe(
       tap(() => {
         this.added.set(false);
         this.error.set(null);
@@ -97,11 +98,15 @@ export class BookDetailPage {
     this.cart.add(bookId).subscribe({
       next: () => {
         this.adding.set(false);
-        this.added.set(true);
+        if (positiveInt(this.route.snapshot.paramMap.get('id')) === bookId) {
+          this.added.set(true);
+        }
       },
       error: (error: ApiError) => {
         this.adding.set(false);
-        this.error.set(cartErrorMessage(error, this.cart.cart()));
+        if (positiveInt(this.route.snapshot.paramMap.get('id')) === bookId) {
+          this.error.set(cartErrorMessage(error, this.cart.cart()));
+        }
       },
     });
   }

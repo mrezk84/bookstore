@@ -1,12 +1,18 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { Observable, map, switchMap, tap } from 'rxjs';
+import { Observable, catchError, map, switchMap, tap, throwError } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { AuthResponse, User } from './models';
 
 export const SESSION_KEY = 'bookstore.session';
 
 interface Session { accessToken: string; expiresAt: number; user: User }
+
+export class RegistrationLoginError extends Error {
+  constructor(cause: unknown) {
+    super('Tu cuenta ya fue creada. Inicia sesión para continuar.', { cause });
+  }
+}
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -39,7 +45,9 @@ export class AuthService {
   register(email: string, password: string, fullName: string): Observable<User> {
     return this.http
       .post<User>(`${environment.apiUrl}/auth/register`, { email, password, fullName })
-      .pipe(switchMap(() => this.login(email, password)));
+      .pipe(switchMap(() => this.login(email, password).pipe(
+        catchError((cause: unknown) => throwError(() => new RegistrationLoginError(cause))),
+      )));
   }
 
   logout(): void {

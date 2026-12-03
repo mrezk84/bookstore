@@ -71,6 +71,7 @@ import { ErrorMessage } from '../../shared/error-message';
 export class AdminCategoriesPage {
   private readonly service = inject(CategoryService);
   private readonly fb = inject(FormBuilder);
+  private loadGeneration = 0;
   protected readonly errorText = errorText;
   protected readonly categories = signal<Category[] | null>(null);
   protected readonly error = signal<string | null>(null);
@@ -86,10 +87,15 @@ export class AdminCategoriesPage {
   }
 
   protected load(): void {
+    const generation = ++this.loadGeneration;
     this.error.set(null);
     this.service.list().subscribe({
-      next: (list) => this.categories.set(list),
-      error: (error: ApiError) => this.error.set(error.detail),
+      next: (list) => {
+        if (generation === this.loadGeneration) this.categories.set(list);
+      },
+      error: (error: ApiError) => {
+        if (generation === this.loadGeneration) this.error.set(error.detail);
+      },
     });
   }
 

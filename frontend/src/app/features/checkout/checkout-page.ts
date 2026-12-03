@@ -17,7 +17,7 @@ import { ErrorMessage } from '../../shared/error-message';
   template: `
     <h1>Finalizar compra</h1>
     @if (error(); as message) {
-      <app-error-message [message]="message" [retryable]="!cart.cart()" (retry)="load()" />
+      <app-error-message [message]="message" [retryable]="loadFailed() && !pending()" (retry)="load()" />
     }
     @if (cart.cart(); as data) {
       @if (data.items.length) {
@@ -59,6 +59,7 @@ export class CheckoutPage {
   protected readonly errorText = errorText;
   protected readonly pending = signal(false);
   protected readonly error = signal<string | null>(null);
+  protected readonly loadFailed = signal(false);
   protected readonly form = inject(FormBuilder).nonNullable.group({
     shippingName: [inject(AuthService).currentUser()?.fullName ?? '', [Validators.required, notBlank, Validators.maxLength(100)]],
     shippingAddress: ['', [Validators.required, notBlank, Validators.maxLength(300)]],
@@ -70,10 +71,15 @@ export class CheckoutPage {
 
   protected load(): void {
     this.error.set(null);
+    this.loadFailed.set(false);
     this.pending.set(true);
     this.cart.load().subscribe({
       next: () => this.pending.set(false),
-      error: (error: ApiError) => this.error.set(error.detail),
+      error: (error: ApiError) => {
+        this.pending.set(false);
+        this.loadFailed.set(true);
+        this.error.set(error.detail);
+      },
     });
   }
 
@@ -85,6 +91,7 @@ export class CheckoutPage {
     }
     this.pending.set(true);
     this.error.set(null);
+    this.loadFailed.set(false);
     this.orders.checkout({ ...this.form.getRawValue(), expectedTotal: cart.total }).subscribe({
       next: (order) => {
         // El botón sigue bloqueado hasta salir de la página: evita un segundo envío
