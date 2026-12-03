@@ -19,6 +19,9 @@ import { ErrorMessage } from '../../shared/error-message';
     @if (error(); as message) {
       <app-error-message [message]="message" [retryable]="loadFailed() && !pending()" (retry)="load()" />
     }
+    @if (unconfirmed()) {
+      <p><a routerLink="/orders">Ver mis pedidos</a></p>
+    }
     @if (cart.cart(); as data) {
       @if (data.items.length) {
         <form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
@@ -60,6 +63,8 @@ export class CheckoutPage {
   protected readonly pending = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly loadFailed = signal(false);
+  /** El envío no tuvo respuesta: el pedido puede haberse creado. */
+  protected readonly unconfirmed = signal(false);
   protected readonly form = inject(FormBuilder).nonNullable.group({
     shippingName: [inject(AuthService).currentUser()?.fullName ?? '', [Validators.required, notBlank, Validators.maxLength(100)]],
     shippingAddress: ['', [Validators.required, notBlank, Validators.maxLength(300)]],
@@ -92,6 +97,7 @@ export class CheckoutPage {
     this.pending.set(true);
     this.error.set(null);
     this.loadFailed.set(false);
+    this.unconfirmed.set(false);
     this.orders.checkout({ ...this.form.getRawValue(), expectedTotal: cart.total }).subscribe({
       next: (order) => {
         // El botón sigue bloqueado hasta salir de la página: evita un segundo envío
@@ -103,8 +109,14 @@ export class CheckoutPage {
           void this.router.navigateByUrl('/cart');
           return;
         }
-        this.error.set(error.errors.length ? applyServerErrors(this.form, error) : cartErrorMessage(error, cart));
-        if (error.status === 409) {
+        const unknown = error.outcomeUnknown;
+        this.unconfirmed.set(unknown);
+        this.error.set(
+          unknown
+            ? 'No pudimos confirmar si el pedido se creó. Revisa tus pedidos antes de intentarlo de nuevo.'
+            : error.errors.length ? applyServerErrors(this.form, error) : cartErrorMessage(error, cart),
+        );
+        if (unknown || error.status === 409) {
           // Se muestra el carrito actualizado antes de permitir otro intento
           this.cart.load().subscribe({
             next: () => this.pending.set(false),

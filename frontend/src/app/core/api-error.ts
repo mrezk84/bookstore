@@ -13,6 +13,11 @@ export class ApiError {
     readonly availableStock?: number,
   ) {}
 
+  /** Sin respuesta o error del servidor: la operación pudo haberse aplicado. */
+  get outcomeUnknown(): boolean {
+    return this.status === 0 || this.status >= 500;
+  }
+
   static from(error: unknown): ApiError {
     if (error instanceof ApiError) {
       return error;

@@ -171,8 +171,28 @@ export class AdminBookFormPage {
         this.success.set('Stock actualizado');
       },
       error: (error: ApiError) => {
+        if (error.outcomeUnknown) {
+          this.reconcileStock(this.id!);
+          return;
+        }
         this.pending.set(false);
         this.error.set(applyServerErrors(this.stockForm, error));
+      },
+    });
+  }
+
+  /** El ajuste es relativo: antes de repetirlo hay que ver el stock real. */
+  private reconcileStock(id: number): void {
+    this.stockForm.reset();
+    this.service.adminGet(id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (book) => {
+        this.pending.set(false);
+        this.stock.set(book.stock);
+        this.error.set(`No sabemos si el ajuste se aplicó. El stock actual es ${book.stock}: revísalo antes de repetirlo.`);
+      },
+      error: () => {
+        this.pending.set(false);
+        this.error.set('No sabemos si el ajuste se aplicó. Recarga la página y revisa el stock antes de repetirlo.');
       },
     });
   }

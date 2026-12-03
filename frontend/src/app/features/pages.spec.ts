@@ -225,6 +225,35 @@ describe('páginas', () => {
     expect(page.querySelector('tbody')?.textContent).toContain('Ciencia');
   });
 
+  it('ante una respuesta perdida del checkout remite a los pedidos', async () => {
+    login('CUSTOMER');
+    const page = await open('/checkout');
+    http.match('/api/v1/cart').forEach((r) => r.flush(cart));
+    await settle();
+    type(page, 'shippingAddress', 'Calle 1');
+    submit(page);
+    http.expectOne('/api/v1/orders').error(new ProgressEvent('error'));
+    http.expectOne('/api/v1/cart').flush({ items: [], total: 0 });
+    await settle();
+    expect(page.textContent).toContain('No pudimos confirmar');
+    expect(page.querySelector('a[href="/orders"]')).not.toBeNull();
+  });
+
+  it('ante un ajuste de stock sin respuesta vuelve a leer el stock', async () => {
+    login('ADMIN');
+    const page = await open('/admin/books/3');
+    http.expectOne('/api/v1/categories').flush([category]);
+    http.expectOne('/api/v1/admin/books/3').flush(book);
+    await settle();
+    type(page, 'delta', '5');
+    page.querySelectorAll('form')[1].dispatchEvent(new Event('submit'));
+    http.expectOne('/api/v1/admin/books/3/stock').error(new ProgressEvent('error'));
+    http.expectOne('/api/v1/admin/books/3').flush({ ...book, stock: 9 });
+    await settle();
+    expect(page.textContent).toContain('El stock actual es 9');
+    expect(page.querySelector<HTMLInputElement>('[formcontrolname="delta"]')!.value).toBe('');
+  });
+
   it.each([
     ['PENDING', ['Marcar pagado', 'Cancelar pedido']],
     ['PAID', ['Marcar enviado', 'Cancelar pedido']],
