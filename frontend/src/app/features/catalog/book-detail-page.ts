@@ -16,7 +16,7 @@ import { ErrorMessage } from '../../shared/error-message';
 
 @Component({
   selector: 'app-book-detail-page',
-  imports: [CurrencyPipe, RouterLink, BookCover, EmptyState, ErrorMessage],
+  imports: [CurrencyPipe, RouterLink, EmptyState, ErrorMessage],
   template: `
     @let state = book();
     @if (!state || state.loading) {
@@ -83,6 +83,7 @@ export class BookDetailPage {
   protected readonly auth = inject(AuthService);
   private readonly cart = inject(CartService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   private readonly bookService = inject(BookService);
   private readonly refresh = new BehaviorSubject<void>(undefined);
   protected readonly adding = signal(false);
@@ -90,13 +91,9 @@ export class BookDetailPage {
   protected readonly added = signal(false);
   protected readonly error = signal<string | null>(null);
 
-  private currentId: number | null = null;
-
   protected readonly book = toSignal(
-    combineLatest([inject(ActivatedRoute).paramMap, this.refresh]).pipe(
-      tap(([params]) => {
-        this.currentId = positiveInt(params.get('id'));
-        this.adding.set(false);
+    combineLatest([this.route.paramMap, this.refresh]).pipe(
+      tap(() => {
         this.added.set(false);
         this.error.set(null);
         this.quantity.set(1);
@@ -126,18 +123,16 @@ export class BookDetailPage {
     this.error.set(null);
     this.cart.add(bookId, this.quantity()).subscribe({
       next: () => {
-        if (this.currentId !== bookId) {
-          return;
-        }
         this.adding.set(false);
-        this.added.set(true);
+        if (positiveInt(this.route.snapshot.paramMap.get('id')) === bookId) {
+          this.added.set(true);
+        }
       },
       error: (error: ApiError) => {
-        if (this.currentId !== bookId) {
-          return;
-        }
         this.adding.set(false);
-        this.error.set(cartErrorMessage(error, this.cart.cart()));
+        if (positiveInt(this.route.snapshot.paramMap.get('id')) === bookId) {
+          this.error.set(cartErrorMessage(error, this.cart.cart()));
+        }
       },
     });
   }

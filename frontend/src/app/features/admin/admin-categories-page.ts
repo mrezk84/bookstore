@@ -71,6 +71,7 @@ import { ErrorMessage } from '../../shared/error-message';
 export class AdminCategoriesPage {
   private readonly service = inject(CategoryService);
   private readonly fb = inject(FormBuilder);
+  private loadGeneration = 0;
   protected readonly errorText = errorText;
   protected readonly categories = signal<Category[] | null>(null);
   protected readonly error = signal<string | null>(null);
@@ -81,25 +82,19 @@ export class AdminCategoriesPage {
   protected readonly createForm = this.fb.nonNullable.group({ name: ['', this.nameRules] });
   protected readonly editForm = this.fb.nonNullable.group({ name: ['', this.nameRules] });
 
-  private generation = 0;
-
   constructor() {
     this.load();
   }
 
   protected load(): void {
+    const generation = ++this.loadGeneration;
     this.error.set(null);
-    const generation = ++this.generation;
     this.service.list().subscribe({
       next: (list) => {
-        if (generation === this.generation) {
-          this.categories.set(list);
-        }
+        if (generation === this.loadGeneration) this.categories.set(list);
       },
       error: (error: ApiError) => {
-        if (generation === this.generation) {
-          this.error.set(error.detail);
-        }
+        if (generation === this.loadGeneration) this.error.set(error.detail);
       },
     });
   }

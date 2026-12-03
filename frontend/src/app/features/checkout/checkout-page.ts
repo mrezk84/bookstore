@@ -17,7 +17,7 @@ import { ErrorMessage } from '../../shared/error-message';
   template: `
     <h1>Finalizar compra</h1>
     @if (error(); as message) {
-      <app-error-message [message]="message" [retryable]="loadFailed() || !cart.cart()" (retry)="load()" />
+      <app-error-message [message]="message" [retryable]="loadFailed() && !pending()" (retry)="load()" />
     }
     @if (unconfirmed()) {
       <p><a routerLink="/orders">Ver mis pedidos</a></p>
@@ -64,10 +64,10 @@ export class CheckoutPage {
   private readonly router = inject(Router);
   protected readonly errorText = errorText;
   protected readonly pending = signal(false);
+  protected readonly error = signal<string | null>(null);
   protected readonly loadFailed = signal(false);
   /** El envío no tuvo respuesta: el pedido puede haberse creado. */
   protected readonly unconfirmed = signal(false);
-  protected readonly error = signal<string | null>(null);
   protected readonly form = inject(FormBuilder).nonNullable.group({
     shippingName: [inject(AuthService).currentUser()?.fullName ?? '', [Validators.required, notBlank, Validators.maxLength(100)]],
     shippingAddress: ['', [Validators.required, notBlank, Validators.maxLength(300)]],
@@ -84,9 +84,9 @@ export class CheckoutPage {
     this.cart.load().subscribe({
       next: () => this.pending.set(false),
       error: (error: ApiError) => {
-        this.error.set(error.detail);
-        this.loadFailed.set(true);
         this.pending.set(false);
+        this.loadFailed.set(true);
+        this.error.set(error.detail);
       },
     });
   }
