@@ -25,7 +25,7 @@ import { ErrorMessage } from '../../shared/error-message';
     </form>
     @if (categories(); as list) {
       @if (list.length) {
-        <table>
+        <table class="compact">
           <thead><tr><th>Nombre</th><th>Acciones</th></tr></thead>
           <tbody>
             @for (category of list; track category.id) {

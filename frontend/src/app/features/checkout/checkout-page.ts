@@ -24,7 +24,9 @@ import { ErrorMessage } from '../../shared/error-message';
     }
     @if (cart.cart(); as data) {
       @if (data.items.length) {
-        <form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <form class="with-summary" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+          <div class="panel form">
+            <h2>Datos de envío</h2>
           <label>Nombre
             <input formControlName="shippingName" autocomplete="name" />
             <span class="field-error">{{ errorText(form.controls.shippingName) }}</span>
@@ -33,17 +35,18 @@ import { ErrorMessage } from '../../shared/error-message';
             <textarea formControlName="shippingAddress" autocomplete="street-address" rows="3"></textarea>
             <span class="field-error">{{ errorText(form.controls.shippingAddress) }}</span>
           </label>
-          <section>
+            <a routerLink="/cart">Volver al carrito</a>
+          </div>
+          <aside class="panel summary">
             <h2>Resumen</h2>
             <ul>
               @for (item of data.items; track item.bookId) {
                 <li>{{ item.quantity }} × {{ item.title }}: {{ item.subtotal | currency }}</li>
               }
             </ul>
-            <p><strong>Total: {{ data.total | currency }}</strong></p>
-          </section>
-          <button type="submit" [disabled]="pending()">Confirmar pedido</button>
-          <a routerLink="/cart">Volver al carrito</a>
+            <p class="price">Total: {{ data.total | currency }}</p>
+            <button type="submit" class="buy" [disabled]="pending()">Confirmar pedido</button>
+          </aside>
         </form>
       } @else {
         <app-empty-state message="Tu carrito está vacío">

@@ -30,7 +30,7 @@ import { ErrorMessage } from '../../shared/error-message';
     } @else if (state.error) {
       <app-error-message [message]="state.error.detail" />
     } @else if (state.data) {
-      <form class="form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <form class="form panel" [formGroup]="form" (ngSubmit)="save()" novalidate>
         <label>ISBN (13 dígitos)
           <input formControlName="isbn" inputmode="numeric" />
           <span class="field-error">{{ errorText(form.controls.isbn) }}</span>

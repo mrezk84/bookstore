@@ -10,12 +10,13 @@ import { cartErrorMessage } from '../../core/cart-errors';
 import { CartService } from '../../core/cart.service';
 import { toLoadable } from '../../core/load';
 import { positiveInt } from '../../core/query-params';
+import { BookCover } from '../../shared/book-cover';
 import { EmptyState } from '../../shared/empty-state';
 import { ErrorMessage } from '../../shared/error-message';
 
 @Component({
   selector: 'app-book-detail-page',
-  imports: [CurrencyPipe, RouterLink, EmptyState, ErrorMessage],
+  imports: [CurrencyPipe, RouterLink, BookCover, EmptyState, ErrorMessage],
   template: `
     @let state = book();
     @if (!state || state.loading) {
@@ -30,30 +31,49 @@ import { ErrorMessage } from '../../shared/error-message';
       }
     } @else if (state.data) {
       @let data = state.data;
+      <p class="crumbs">
+        <a routerLink="/">Catálogo</a> /
+        <a routerLink="/" [queryParams]="{ categoryId: data.category.id }">{{ data.category.name }}</a>
+      </p>
       <article class="detail">
-        <div>
-          @if (data.coverUrl) {
-            <img class="cover" [src]="data.coverUrl" [alt]="'Portada de ' + data.title" />
-          } @else {
-            <div class="cover placeholder">Sin portada</div>
-          }
+        <div class="detail-cover tile">
+          <app-book-cover [bookId]="data.id" [title]="data.title" [author]="data.author"
+                          [url]="data.coverUrl" [label]="'Portada de ' + data.title" />
         </div>
-        <div>
+        <div class="detail-title">
           <h1>{{ data.title }}</h1>
-          <p>{{ data.author }}</p>
-          <p class="muted">{{ data.category.name }} · ISBN {{ data.isbn }}</p>
-          <p>{{ data.description }}</p>
-          <p><strong>{{ data.price | currency }}</strong></p>
-          <p>{{ data.stock > 0 ? 'Disponible: ' + data.stock : 'Agotado' }}</p>
+          <p class="byline">{{ data.author }}</p>
+        </div>
+        <aside class="buy-box" aria-label="Compra">
+          <p class="price large">{{ data.price | currency }}</p>
+          <p [class]="data.stock > 0 ? 'in-stock' : 'out-of-stock'">{{ data.stock > 0 ? 'Disponible: ' + data.stock : 'Agotado' }}</p>
+          @if (!auth.isAdmin()) {
+            @if (data.stock > 0) {
+              <label>Cantidad
+                <select #amount (change)="quantity.set(+amount.value)">
+                  @for (n of quantities(data.stock); track n) {
+                    <option [value]="n" [selected]="n === quantity()">{{ n }}</option>
+                  }
+                </select>
+              </label>
+            }
+            <button type="button" class="buy" [disabled]="data.stock === 0 || adding()" (click)="add(data.id)">Agregar al carrito</button>
+          }
           @if (error(); as message) {
             <app-error-message [message]="message" />
           }
           @if (added()) {
             <p class="alert success" role="status">Agregado. <a routerLink="/cart">Ver carrito</a></p>
           }
-          @if (!auth.isAdmin()) {
-            <button type="button" [disabled]="data.stock === 0 || adding()" (click)="add(data.id)">Agregar al carrito</button>
+        </aside>
+        <div class="detail-body">
+          @if (data.description) {
+            <p>{{ data.description }}</p>
           }
+          <dl>
+            <dt>Categoría</dt><dd>{{ data.category.name }}</dd>
+            <dt>ISBN</dt><dd>{{ data.isbn }}</dd>
+          </dl>
         </div>
       </article>
     }
@@ -67,6 +87,7 @@ export class BookDetailPage {
   private readonly bookService = inject(BookService);
   private readonly refresh = new BehaviorSubject<void>(undefined);
   protected readonly adding = signal(false);
+  protected readonly quantity = signal(1);
   protected readonly added = signal(false);
   protected readonly error = signal<string | null>(null);
 
@@ -75,6 +96,7 @@ export class BookDetailPage {
       tap(() => {
         this.added.set(false);
         this.error.set(null);
+        this.quantity.set(1);
       }),
       switchMap(([params]) => {
         const id = positiveInt(params.get('id'));
@@ -82,6 +104,10 @@ export class BookDetailPage {
       }),
     ),
   );
+
+  protected quantities(stock: number): number[] {
+    return Array.from({ length: Math.min(stock, 10) }, (_, i) => i + 1);
+  }
 
   protected reload(): void {
     this.refresh.next();
@@ -95,7 +121,7 @@ export class BookDetailPage {
     this.adding.set(true);
     this.added.set(false);
     this.error.set(null);
-    this.cart.add(bookId).subscribe({
+    this.cart.add(bookId, this.quantity()).subscribe({
       next: () => {
         this.adding.set(false);
         if (positiveInt(this.route.snapshot.paramMap.get('id')) === bookId) {

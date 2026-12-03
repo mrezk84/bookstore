@@ -20,8 +20,8 @@ Angular 22 con componentes standalone, signals, `HttpClient`, formularios reacti
 | Elemento | Responsabilidad |
 |---|---|
 | `AuthService` | Login, registro, logout; signals `currentUser`, `isLoggedIn`, `isAdmin`; restaura la sesión y descarta tokens vencidos |
-| `authInterceptor` | Agrega `Authorization: Bearer` solo en peticiones a la API propia |
-| `errorInterceptor` | Ante 401 (salvo en login) cierra sesión y redirige con `returnUrl`; normaliza `ProblemDetail` |
+| `authInterceptor` | Agrega `Authorization: Bearer` solo en peticiones a la API propia; las lecturas públicas de libros y categorías van sin token |
+| `errorInterceptor` | Ante 401 (salvo en login, lecturas sin token o respuestas de una sesión anterior) cierra sesión y redirige con `returnUrl`; normaliza `ProblemDetail` |
 | `customerGuard`, `adminGuard`, `guestGuard` | `CanActivateFn` que devuelven `UrlTree` al redirigir |
 | `CartService` | Signal con el carrito devuelto por el servidor; `itemCount` y `total` derivados; se vacía al cerrar sesión |
 | `BookService`, `CategoryService`, `OrderService` | Acceso a la API |
@@ -30,41 +30,12 @@ Angular 22 con componentes standalone, signals, `HttpClient`, formularios reacti
 
 `OrderDetailPage` muestra "Pagar" (simulado) y "Cancelar" solo cuando el pedido está `PENDING`. `AdminOrderDetailPage` ofrece únicamente las transiciones válidas del [ciclo de vida](03-modelo-de-datos.md#ciclo-de-vida-del-pedido).
 
-Componentes compartidos: `Header`, `BookCard`, `Pagination`, `StatusBadge`, `EmptyState`, `ErrorMessage`.
+Componentes compartidos: `Header`, `Footer`, `Logo`, `BookCover`, `CategoryShelf`, `BookCard`, `OrderInfo`, `Pagination`, `StatusBadge`, `EmptyState`, `ErrorMessage`.
 
 ## Pantallas principales
-
-```
-Catálogo
-┌──────────────────────────────────────────────────────┐
-│ Librería        [Buscar…]        Carrito(2)  Ana ▾   │
-├────────────┬─────────────────────────────────────────┤
-│ Categorías │ Orden: [Título ▾]                       │
-│ • Todas    │ ┌────────┐ ┌────────┐ ┌────────┐        │
-│ • Novela   │ │portada │ │portada │ │portada │        │
-│ • Historia │ │título  │ │título  │ │título  │        │
-│            │ │precio  │ │precio  │ │Agotado │        │
-│            │ └────────┘ └────────┘ └────────┘        │
-│            │            ‹ 1 2 3 ›                    │
-└────────────┴─────────────────────────────────────────┘
-
-Carrito
-┌──────────────────────────────────────────────────────┐
-│ Libro            Precio   Cantidad   Subtotal        │
-│ Título           15.50    [-] 2 [+]   31.00   Quitar │
-│                                      Total:   31.00  │
-│                                    [Finalizar compra]│
-└──────────────────────────────────────────────────────┘
-
-Checkout
-┌──────────────────────────────────────────────────────┐
-│ Nombre     [____________]     Resumen                │
-│ Dirección  [____________]     2 × Título    31.00    │
-│ [Confirmar pedido]            Total         31.00    │
-└──────────────────────────────────────────────────────┘
-```
+La tienda se llama **Entretomos**. La dirección visual, los esquemas de cada pantalla y las portadas dibujadas están en [el spec del rediseño](implementacion/m5.5-diseno-tienda.md).
 
 ## Configuración
-`apiUrl` por entorno (`src/environments/`); en desarrollo se usa el proxy de Angular (`/api` → `http://localhost:8080`). Moneda (USD) y locale (`es`) se definen en `app.config.ts`. Estilos en CSS propio.
+`apiUrl` por entorno (`src/environments/`); en desarrollo se usa el proxy de Angular (`/api` → `http://localhost:8080`). Moneda (USD) y locale (`es`) se definen en `app.config.ts`. Estilos en CSS propio (`src/styles.css`) y tipografías con `@fontsource`.
 
 `ChatWidget` y `ChatService` se añaden en M6.

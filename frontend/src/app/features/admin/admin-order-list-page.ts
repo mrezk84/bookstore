@@ -36,7 +36,7 @@ const STATUSES = Object.keys(ORDER_STATUS_LABELS) as OrderStatus[];
       <app-error-message [message]="state.error.detail" [retryable]="true" (retry)="reload()" />
     } @else if (state.data) {
       @if (state.data.content.length) {
-        <table class="table-stack">
+        <table class="table-stack compact">
           <thead><tr><th>Pedido</th><th>Cliente</th><th>Fecha</th><th>Estado</th><th>Total</th></tr></thead>
           <tbody>
             @for (order of state.data.content; track order.id) {

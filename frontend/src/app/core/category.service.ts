@@ -1,6 +1,7 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { environment } from '../../environments/environment';
+import { ANONYMOUS } from './interceptors';
 import { Category } from './models';
 
 @Injectable({ providedIn: 'root' })
@@ -9,7 +10,9 @@ export class CategoryService {
   private readonly adminUrl = `${environment.apiUrl}/admin/categories`;
 
   list() {
-    return this.http.get<Category[]>(`${environment.apiUrl}/categories`);
+    return this.http.get<Category[]>(`${environment.apiUrl}/categories`, {
+      context: new HttpContext().set(ANONYMOUS, true),
+    });
   }
 
   create(name: string) {
