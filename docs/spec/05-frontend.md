@@ -65,4 +65,6 @@ Checkout
 ```
 
 ## Configuración
-`apiUrl` por entorno; en desarrollo se usa el proxy de Angular (`/api` → `http://localhost:8080`).
+`apiUrl` por entorno (`src/environments/`); en desarrollo se usa el proxy de Angular (`/api` → `http://localhost:8080`). Moneda (USD) y locale (`es`) se definen en `app.config.ts`. Estilos en CSS propio.
+
+`ChatWidget` y `ChatService` se añaden en M6.

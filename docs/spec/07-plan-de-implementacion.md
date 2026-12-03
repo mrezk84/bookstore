@@ -30,11 +30,11 @@ Cada hito termina con pruebas en verde y un pull request.
 - [x] Libros, categorías, stock y pedidos (RF-11–14)
 
 ## M5 · Frontend
-- [ ] `ng new` en `frontend/`, estructura, proxy y CI
-- [ ] M5.1 Catálogo y detalle
-- [ ] M5.2 Autenticación, interceptores y guards
-- [ ] M5.3 Carrito, checkout y pedidos
-- [ ] M5.4 Panel de administración
+- [x] `ng new` en `frontend/`, estructura, proxy y CI
+- [x] M5.1 Catálogo y detalle
+- [x] M5.2 Autenticación, interceptores y guards
+- [x] M5.3 Carrito, checkout y pedidos
+- [x] M5.4 Panel de administración
 
 ## M6 · Chatbot
 Requiere M2, M3 y M5.1–M5.2. Ver [08](08-chatbot.md).
