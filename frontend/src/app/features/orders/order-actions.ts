@@ -45,13 +45,25 @@ export function orderDetail(fetch: (id: number) => Observable<Order>) {
     }
     busy.set(true);
     actionError.set(null);
+    const actionId = id;
+    const show = (updated: Order) => {
+      if (updated.id === id) {
+        order.set(updated);
+      }
+    };
     action.pipe(takeUntilDestroyed(destroyRef)).subscribe({
       next: (updated) => {
-        order.set(updated);
+        show(updated);
         busy.set(false);
-        confirmingCancel.set(false);
+        if (updated.id === id) {
+          confirmingCancel.set(false);
+        }
       },
       error: (error: ApiError) => {
+        if (id !== actionId) {
+          busy.set(false);
+          return;
+        }
         actionError.set(error.detail);
         confirmingCancel.set(false);
         if (error.status !== 409) {
@@ -61,7 +73,7 @@ export function orderDetail(fetch: (id: number) => Observable<Order>) {
         // El estado cambió en el servidor: se recarga
         request().pipe(takeUntilDestroyed(destroyRef)).subscribe({
           next: (updated) => {
-            order.set(updated);
+            show(updated);
             busy.set(false);
           },
           error: () => busy.set(false),

@@ -36,6 +36,11 @@ Cada hito termina con pruebas en verde y un pull request.
 - [x] M5.3 Carrito, checkout y pedidos
 - [x] M5.4 Panel de administración
 
+## M5.5 · Rediseño de la tienda
+- [x] Diseño profesional de librería en línea. Ver [el spec](implementacion/m5.5-diseno-tienda.md)
+
+**Hecho cuando:** se cumplen los criterios de aceptación del spec.
+
 ## M6 · Chatbot
 Requiere M2, M3 y M5.1–M5.2. Ver [08](08-chatbot.md).
 - [ ] Definición del agente y del entorno en `agents/`

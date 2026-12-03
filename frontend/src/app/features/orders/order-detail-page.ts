@@ -22,7 +22,7 @@ import { orderDetail } from './order-actions';
             <button type="button" class="danger" [disabled]="state.busy()" (click)="cancel(order.id)">Sí, cancelar</button>
             <button type="button" class="secondary" (click)="state.confirmingCancel.set(false)">No</button>
           } @else {
-            <button type="button" [disabled]="state.busy()" (click)="pay(order.id)">Pagar (simulado)</button>
+            <button type="button" class="buy" [disabled]="state.busy()" (click)="pay(order.id)">Pagar (simulado)</button>
             <button type="button" class="secondary" [disabled]="state.busy()" (click)="state.confirmingCancel.set(true)">Cancelar pedido</button>
           }
         </div>

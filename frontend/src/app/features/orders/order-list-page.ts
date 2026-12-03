@@ -23,19 +23,16 @@ import { StatusBadge } from '../../shared/status-badge';
       <app-error-message [message]="state.error.detail" [retryable]="true" (retry)="reload()" />
     } @else if (state.data) {
       @if (state.data.content.length) {
-        <table class="table-stack">
-          <thead><tr><th>Pedido</th><th>Fecha</th><th>Estado</th><th>Total</th></tr></thead>
-          <tbody>
-            @for (order of state.data.content; track order.id) {
-              <tr>
-                <td data-label="Pedido"><a [routerLink]="['/orders', order.id]">#{{ order.id }}</a></td>
-                <td data-label="Fecha">{{ order.createdAt | date: 'medium' }}</td>
-                <td data-label="Estado"><app-status-badge [status]="order.status" /></td>
-                <td data-label="Total">{{ order.total | currency }}</td>
-              </tr>
-            }
-          </tbody>
-        </table>
+        <ul class="order-cards">
+          @for (order of state.data.content; track order.id) {
+            <li class="panel">
+              <a [routerLink]="['/orders', order.id]">Pedido #{{ order.id }}</a>
+              <span class="muted">{{ order.createdAt | date: 'medium' }}</span>
+              <app-status-badge [status]="order.status" />
+              <strong>{{ order.total | currency }}</strong>
+            </li>
+          }
+        </ul>
         <app-pagination [page]="state.data.page" [totalPages]="state.data.totalPages" (pageChange)="goTo($event)" />
       } @else {
         <app-empty-state message="Todavía no tienes pedidos">

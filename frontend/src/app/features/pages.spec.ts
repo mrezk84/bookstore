@@ -65,6 +65,7 @@ describe('páginas', () => {
     expect(first.params.get('page')).toBe('1');
 
     await TestBed.inject(Router).navigateByUrl('/?sort=otro&page=-4');
+    http.expectOne((r) => r.params.get('sort') === 'createdAt,desc').flush(emptyPage); // Novedades
     const second = http.expectOne((r) => r.url === '/api/v1/books');
     expect(second.request.params.get('sort')).toBe('title,asc');
     expect(second.request.params.get('page')).toBe('0');

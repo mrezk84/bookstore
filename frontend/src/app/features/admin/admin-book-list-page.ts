@@ -48,7 +48,7 @@ import { Pagination } from '../../shared/pagination';
       <app-error-message [message]="state.error.detail" [retryable]="true" (retry)="reload()" />
     } @else if (state.data) {
       @if (state.data.content.length) {
-        <table class="table-stack">
+        <table class="table-stack compact">
           <thead><tr><th>Título</th><th>ISBN</th><th>Precio</th><th>Stock</th><th>Estado</th><th>Acciones</th></tr></thead>
           <tbody>
             @for (book of state.data.content; track book.id) {

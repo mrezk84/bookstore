@@ -24,7 +24,7 @@
 
 ## 💡 ¿De qué se trata?
 
-**Bookstore** es una tienda de libros en línea. La meta es que cualquier persona pueda explorar un catálogo, que los clientes registrados compren y que un administrador gestione los libros, el stock y los pedidos. Un asistente conversacional ayudará a encontrar libros y a usar la tienda.
+**Bookstore** es una tienda de libros en línea; en la web se llama **Entretomos**. La meta es que cualquier persona pueda explorar un catálogo, que los clientes registrados compren y que un administrador gestione los libros, el stock y los pedidos. Un asistente conversacional ayudará a encontrar libros y a usar la tienda.
 
 > [!NOTE]
 > **Proyecto en desarrollo.** Ya funcionan la API y la interfaz web: catálogo, cuentas, compras con pago simulado y administración. Falta el asistente.

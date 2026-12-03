@@ -11,6 +11,7 @@ import { ErrorMessage } from '../../shared/error-message';
   selector: 'app-login-page',
   imports: [ReactiveFormsModule, RouterLink, ErrorMessage],
   template: `
+    <div class="auth-card panel">
     <h1>Entrar</h1>
     @if (error(); as message) {
       <app-error-message [message]="message" />
@@ -27,6 +28,7 @@ import { ErrorMessage } from '../../shared/error-message';
       <button type="submit" [disabled]="pending()">Entrar</button>
     </form>
     <p>¿No tienes cuenta? <a routerLink="/register" queryParamsHandling="preserve">Regístrate</a></p>
+    </div>
   `,
 })
 export class LoginPage {

@@ -1,7 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { Observable, map, switchMap, tap } from 'rxjs';
+import { Observable, catchError, map, switchMap, tap, throwError } from 'rxjs';
 import { environment } from '../../environments/environment';
+import { ApiError } from './api-error';
 import { AuthResponse, User } from './models';
 
 export const SESSION_KEY = 'bookstore.session';
@@ -39,7 +40,17 @@ export class AuthService {
   register(email: string, password: string, fullName: string): Observable<User> {
     return this.http
       .post<User>(`${environment.apiUrl}/auth/register`, { email, password, fullName })
-      .pipe(switchMap(() => this.login(email, password)));
+      .pipe(
+        switchMap(() =>
+          this.login(email, password).pipe(
+            catchError((error: unknown) => {
+              const { status, code, detail } = ApiError.from(error);
+              const message = `Tu cuenta ya se creó, pero no pudimos iniciar sesión (${detail}). Usa «Entra» para iniciar sesión.`;
+              return throwError(() => new ApiError(status, code, message));
+            }),
+          ),
+        ),
+      );
   }
 
   logout(): void {

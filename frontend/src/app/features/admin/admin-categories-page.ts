@@ -25,7 +25,7 @@ import { ErrorMessage } from '../../shared/error-message';
     </form>
     @if (categories(); as list) {
       @if (list.length) {
-        <table>
+        <table class="compact">
           <thead><tr><th>Nombre</th><th>Acciones</th></tr></thead>
           <tbody>
             @for (category of list; track category.id) {
@@ -81,15 +81,26 @@ export class AdminCategoriesPage {
   protected readonly createForm = this.fb.nonNullable.group({ name: ['', this.nameRules] });
   protected readonly editForm = this.fb.nonNullable.group({ name: ['', this.nameRules] });
 
+  private generation = 0;
+
   constructor() {
     this.load();
   }
 
   protected load(): void {
     this.error.set(null);
+    const generation = ++this.generation;
     this.service.list().subscribe({
-      next: (list) => this.categories.set(list),
-      error: (error: ApiError) => this.error.set(error.detail),
+      next: (list) => {
+        if (generation === this.generation) {
+          this.categories.set(list);
+        }
+      },
+      error: (error: ApiError) => {
+        if (generation === this.generation) {
+          this.error.set(error.detail);
+        }
+      },
     });
   }
 

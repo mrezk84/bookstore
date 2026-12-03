@@ -17,11 +17,16 @@ import { ErrorMessage } from '../../shared/error-message';
   template: `
     <h1>Finalizar compra</h1>
     @if (error(); as message) {
-      <app-error-message [message]="message" [retryable]="!cart.cart()" (retry)="load()" />
+      <app-error-message [message]="message" [retryable]="loadFailed() || !cart.cart()" (retry)="load()" />
+    }
+    @if (unconfirmed()) {
+      <p><a routerLink="/orders">Ver mis pedidos</a></p>
     }
     @if (cart.cart(); as data) {
       @if (data.items.length) {
-        <form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <form class="with-summary" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+          <div class="panel form">
+            <h2>Datos de envío</h2>
           <label>Nombre
             <input formControlName="shippingName" autocomplete="name" />
             <span class="field-error">{{ errorText(form.controls.shippingName) }}</span>
@@ -30,17 +35,18 @@ import { ErrorMessage } from '../../shared/error-message';
             <textarea formControlName="shippingAddress" autocomplete="street-address" rows="3"></textarea>
             <span class="field-error">{{ errorText(form.controls.shippingAddress) }}</span>
           </label>
-          <section>
+            <a routerLink="/cart">Volver al carrito</a>
+          </div>
+          <aside class="panel summary">
             <h2>Resumen</h2>
             <ul>
               @for (item of data.items; track item.bookId) {
                 <li>{{ item.quantity }} × {{ item.title }}: {{ item.subtotal | currency }}</li>
               }
             </ul>
-            <p><strong>Total: {{ data.total | currency }}</strong></p>
-          </section>
-          <button type="submit" [disabled]="pending()">Confirmar pedido</button>
-          <a routerLink="/cart">Volver al carrito</a>
+            <p class="price">Total: {{ data.total | currency }}</p>
+            <button type="submit" class="buy" [disabled]="pending()">Confirmar pedido</button>
+          </aside>
         </form>
       } @else {
         <app-empty-state message="Tu carrito está vacío">
@@ -58,6 +64,9 @@ export class CheckoutPage {
   private readonly router = inject(Router);
   protected readonly errorText = errorText;
   protected readonly pending = signal(false);
+  protected readonly loadFailed = signal(false);
+  /** El envío no tuvo respuesta: el pedido puede haberse creado. */
+  protected readonly unconfirmed = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly form = inject(FormBuilder).nonNullable.group({
     shippingName: [inject(AuthService).currentUser()?.fullName ?? '', [Validators.required, notBlank, Validators.maxLength(100)]],
@@ -70,10 +79,15 @@ export class CheckoutPage {
 
   protected load(): void {
     this.error.set(null);
+    this.loadFailed.set(false);
     this.pending.set(true);
     this.cart.load().subscribe({
       next: () => this.pending.set(false),
-      error: (error: ApiError) => this.error.set(error.detail),
+      error: (error: ApiError) => {
+        this.error.set(error.detail);
+        this.loadFailed.set(true);
+        this.pending.set(false);
+      },
     });
   }
 
@@ -85,6 +99,8 @@ export class CheckoutPage {
     }
     this.pending.set(true);
     this.error.set(null);
+    this.loadFailed.set(false);
+    this.unconfirmed.set(false);
     this.orders.checkout({ ...this.form.getRawValue(), expectedTotal: cart.total }).subscribe({
       next: (order) => {
         // El botón sigue bloqueado hasta salir de la página: evita un segundo envío
@@ -96,8 +112,14 @@ export class CheckoutPage {
           void this.router.navigateByUrl('/cart');
           return;
         }
-        this.error.set(error.errors.length ? applyServerErrors(this.form, error) : cartErrorMessage(error, cart));
-        if (error.status === 409) {
+        const unknown = error.outcomeUnknown;
+        this.unconfirmed.set(unknown);
+        this.error.set(
+          unknown
+            ? 'No pudimos confirmar si el pedido se creó. Revisa tus pedidos antes de intentarlo de nuevo.'
+            : error.errors.length ? applyServerErrors(this.form, error) : cartErrorMessage(error, cart),
+        );
+        if (unknown || error.status === 409) {
           // Se muestra el carrito actualizado antes de permitir otro intento
           this.cart.load().subscribe({
             next: () => this.pending.set(false),
