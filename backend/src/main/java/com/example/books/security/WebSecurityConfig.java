@@ -74,7 +74,12 @@ public class WebSecurityConfig {
                 .headers(h -> h.contentSecurityPolicy(csp ->
                         csp.policyDirectives("default-src 'none'; frame-ancestors 'none'")))
                 .authorizeHttpRequests(req -> req
-                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+                        // ASYNC: el streaming del chat se completa en un segundo despacho ya autorizado
+                        .dispatcherTypeMatchers(DispatcherType.ERROR, DispatcherType.ASYNC).permitAll()
+                        // El chat admite visitantes; el servicio comprueba el chatToken y el dueño
+                        .requestMatchers(HttpMethod.POST, "/api/v1/chat/sessions", "/api/v1/chat/sessions/*/messages")
+                        .permitAll()
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/chat/sessions/*").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/register", "/api/v1/auth/login").permitAll()
                         .requestMatchers(HttpMethod.GET, PUBLIC_CATALOG).permitAll()
                         .requestMatchers(HttpMethod.GET, "/actuator/health").permitAll()
@@ -108,7 +113,7 @@ public class WebSecurityConfig {
         CorsConfiguration config = new CorsConfiguration();
         config.setAllowedOrigins(properties.corsAllowedOrigins());
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE"));
-        config.setAllowedHeaders(List.of(HttpHeaders.AUTHORIZATION, HttpHeaders.CONTENT_TYPE));
+        config.setAllowedHeaders(List.of(HttpHeaders.AUTHORIZATION, HttpHeaders.CONTENT_TYPE, "X-Chat-Token"));
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", config);

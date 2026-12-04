@@ -57,7 +57,7 @@ El pago es **simulado**: no se cobra dinero ni se usa una pasarela de pago real.
 | Carrito, compra y pedidos | ✅ Disponible |
 | Gestión de stock y pedidos | ✅ Disponible |
 | Interfaz web en Angular | ✅ Disponible |
-| [Asistente de ayuda con Claude](docs/spec/08-chatbot.md) | 📝 Diseñado, sin implementar |
+| [Asistente de ayuda con Claude](docs/spec/08-chatbot.md) | 🧪 Implementado, sin evaluar con la API real |
 
 El proyecto sigue un enfoque guiado por [especificación](docs/spec/README.md): primero se define cada funcionalidad y después se implementa.
 
@@ -72,7 +72,7 @@ flowchart LR
         S["Spring Security"] --> C["Controllers"] --> V["Services"] --> R["Repositories"]
     end
     R --> P[("PostgreSQL")]
-    V -. "chatbot (planificado)" .-> A["API de Claude"]
+    V -. "chatbot (opcional)" .-> A["API de Claude"]
 ```
 
 ## 🚀 Inicio rápido
@@ -277,7 +277,7 @@ bookstore/
 | [Frontend](docs/spec/05-frontend.md) | Rutas, componentes y pantallas |
 | [Arquitectura](docs/spec/06-arquitectura.md) | Capas, flujos y deuda técnica |
 | [Plan de implementación](docs/spec/07-plan-de-implementacion.md) | Hitos y tareas |
-| [Chatbot](docs/spec/08-chatbot.md) | Diseño del asistente de ayuda |
+| [Chatbot](docs/spec/08-chatbot.md) | Asistente de ayuda; está apagado por defecto y [así se publica el agente](agents/bookstore-assistant/README.md) |
 
 ## 🧭 Hoja de ruta
 
@@ -288,5 +288,5 @@ bookstore/
 | M3 | Carrito y pedidos | ✅ Completo |
 | M4 | Administración | ✅ Completo |
 | M5 | Frontend Angular | ✅ Completo |
-| M6 | Chatbot | ⏳ Pendiente |
+| M6 | Chatbot | 🧪 Falta la evaluación con la API real |
 | M7 | Cierre y despliegue local | ⏳ Pendiente |
