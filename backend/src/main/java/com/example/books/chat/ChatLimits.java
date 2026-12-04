@@ -65,13 +65,16 @@ class ChatLimits {
         LocalDate today = LocalDate.ofInstant(now, ZoneOffset.UTC);
         if (!today.equals(day)) {
             day = today;
-            usageByKey.clear();
+            // La ventana por minuto cruza la medianoche; solo salen las entradas ya vencidas
+            usageByKey.values().forEach(usage -> {
+                expire(usage, now);
+                usage.today = 0;
+            });
+            usageByKey.values().removeIf(usage -> usage.lastMinute.isEmpty());
             sessionsToday = 0;
         }
         Usage usage = usageByKey.computeIfAbsent(key, k -> new Usage());
-        while (!usage.lastMinute.isEmpty() && !usage.lastMinute.peekFirst().isAfter(now.minus(MINUTE))) {
-            usage.lastMinute.removeFirst();
-        }
+        expire(usage, now);
         if (usage.lastMinute.size() >= properties.perIpPerMinute() || usage.today >= properties.perIpPerDay()) {
             throw ChatException.rateLimited();
         }
@@ -79,11 +82,21 @@ class ChatLimits {
         usage.today++;
     }
 
+    private static void expire(Usage usage, Instant now) {
+        while (!usage.lastMinute.isEmpty() && !usage.lastMinute.peekFirst().isAfter(now.minus(MINUTE))) {
+            usage.lastMinute.removeFirst();
+        }
+    }
+
     /** Un solo mensaje a la vez por conversación. */
     void acquire(UUID sessionId) {
-        if (!busy.add(sessionId)) {
+        if (!tryAcquire(sessionId)) {
             throw ChatException.busy();
         }
+    }
+
+    boolean tryAcquire(UUID sessionId) {
+        return busy.add(sessionId);
     }
 
     void release(UUID sessionId) {

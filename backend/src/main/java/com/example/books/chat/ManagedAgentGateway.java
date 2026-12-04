@@ -5,6 +5,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.time.Duration;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
@@ -60,9 +61,9 @@ class ManagedAgentGateway implements ChatAgentGateway, AutoCloseable {
         var open = new AtomicReference<SessionApi.EventStream>();
         var alarm = watchdog.schedule(() -> {
             expired.set(true);
-            // En otro hilo para que una interrupción lenta no retrase las alarmas de otros turnos
+            // Solo desbloquea la lectura: la interrupción la hace el propio turno antes de terminar.
+            // En otro hilo para que un cierre lento no retrase las alarmas de otros turnos
             Thread.ofVirtual().start(() -> {
-                interruptQuietly(sessionId);
                 var stream = open.get();
                 if (stream != null) {
                     stream.close();
@@ -76,6 +77,10 @@ class ManagedAgentGateway implements ChatAgentGateway, AutoCloseable {
                 // El stream se abre antes de enviar: solo entrega lo que ocurre después
                 try (var stream = api.stream(sessionId)) {
                     open.set(stream);
+                    // Venció mientras se abría: la alarma pudo no ver este stream
+                    if (expired.get()) {
+                        break;
+                    }
                     if (!sent) {
                         api.sendMessage(sessionId, text);
                         sent = true;
@@ -100,8 +105,9 @@ class ManagedAgentGateway implements ChatAgentGateway, AutoCloseable {
             }
         } finally {
             alarm.cancel(false);
-            // Una sesión a medio turno quedaría esperando una herramienta
-            if (!finished && !expired.get()) {
+            // Una sesión a medio turno quedaría esperando una herramienta. Se espera a la interrupción para
+            // que no alcance al turno siguiente
+            if (!finished) {
                 interruptQuietly(sessionId);
             }
         }
@@ -134,6 +140,7 @@ class ManagedAgentGateway implements ChatAgentGateway, AutoCloseable {
         private final Listener listener;
         private final Set<String> seen = new HashSet<>();
         private final Set<String> answered = new HashSet<>();
+        private final Map<String, ToolResult> results = new HashMap<>();
         private boolean started;
         private int toolCalls;
 
@@ -165,11 +172,13 @@ class ManagedAgentGateway implements ChatAgentGateway, AutoCloseable {
 
         /** Devuelve {@code true} cuando el turno terminó. */
         boolean handle(Map<String, Object> event) {
+            String type = String.valueOf(event.get("type"));
             Object id = event.get("id");
-            if (id != null && !id.toString().isEmpty() && !seen.add(id.toString())) {
+            // Una herramienta repetida sí se procesa: su resultado puede no haber llegado
+            if (id != null && !id.toString().isEmpty() && !seen.add(id.toString())
+                    && !type.equals("agent.custom_tool_use")) {
                 return false;
             }
-            String type = String.valueOf(event.get("type"));
             if (type.equals("user.message")) {
                 started = true;
                 return false;
@@ -206,28 +215,34 @@ class ManagedAgentGateway implements ChatAgentGateway, AutoCloseable {
             };
         }
 
-        @SuppressWarnings("unchecked")
         private void useTool(Map<String, Object> event) {
             String id = String.valueOf(event.get("id"));
             if (answered.contains(id)) {
                 return;
             }
-            toolCalls++;
-            if (toolCalls > 2 * MAX_TOOL_CALLS) {
-                throw ChatException.unavailable();
-            }
-            ToolResult result;
-            if (toolCalls > MAX_TOOL_CALLS) {
-                result = new ToolResult("TOOL_LIMIT_REACHED: responde con lo que ya tienes", true);
-            } else {
-                listener.searching();
-                var input = event.get("input") instanceof Map<?, ?> map ? (Map<String, Object>) map
-                        : Map.<String, Object>of();
-                result = tools.execute(String.valueOf(event.get("name")), input);
+            ToolResult result = results.get(id);
+            if (result == null) {
+                result = run(event);
+                results.put(id, result);
             }
             api.sendToolResult(sessionId, id, result.content(), result.error());
             answered.add(id);
             listener.thinking();
+        }
+
+        @SuppressWarnings("unchecked")
+        private ToolResult run(Map<String, Object> event) {
+            toolCalls++;
+            if (toolCalls > 2 * MAX_TOOL_CALLS) {
+                throw ChatException.unavailable();
+            }
+            if (toolCalls > MAX_TOOL_CALLS) {
+                return new ToolResult("TOOL_LIMIT_REACHED: responde con lo que ya tienes", true);
+            }
+            listener.searching();
+            var input = event.get("input") instanceof Map<?, ?> map ? (Map<String, Object>) map
+                    : Map.<String, Object>of();
+            return tools.execute(String.valueOf(event.get("name")), input);
         }
 
         private void publish(Map<String, Object> event) {

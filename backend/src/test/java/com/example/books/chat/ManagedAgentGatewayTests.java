@@ -111,6 +111,19 @@ class ManagedAgentGatewayTests {
     }
 
     @Test
+    void resendsAResultThatDidNotArriveWithoutRunningTheToolAgain() {
+        api.stream(USER, tool("e1"));
+        api.failedResults = 1;
+        api.history = List.of(USER, tool("e1"));
+        api.stream(tool("e1"), idle("e2", "end_turn"));
+
+        run();
+
+        assertThat(api.calls).filteredOn(call -> call.startsWith("result")).hasSize(1);
+        assertThat(heard).containsExactly("searching", "thinking");
+    }
+
+    @Test
     void translatesTheStopReasons() {
         api.stream(USER, idle("e1", "budget_reached"));
         assertThatThrownBy(this::run).isInstanceOfSatisfying(ChatException.class,
@@ -147,7 +160,8 @@ class ManagedAgentGatewayTests {
 
         assertThatThrownBy(() -> run(Duration.ofMillis(100))).isInstanceOf(ChatException.class);
 
-        assertThat(api.calls).contains("interrupt");
+        // Primero se cierra el stream y el turno no termina hasta haber interrumpido
+        assertThat(api.calls).containsSubsequence("close", "interrupt");
     }
 
     @Test
@@ -160,6 +174,7 @@ class ManagedAgentGatewayTests {
         final Deque<List<Map<String, Object>>> streams = new ArrayDeque<>();
         List<Map<String, Object>> history = List.of();
         boolean hang;
+        int failedResults;
         private final CountDownLatch closed = new CountDownLatch(1);
 
         @SafeVarargs
@@ -184,7 +199,8 @@ class ManagedAgentGatewayTests {
 
                 @Override
                 public void close() {
-                    if (hang) {
+                    if (hang && closed.getCount() > 0) {
+                        calls.add("close");
                         closed.countDown();
                     }
                 }
@@ -222,6 +238,9 @@ class ManagedAgentGatewayTests {
 
         @Override
         public void sendToolResult(String sessionId, String toolUseId, String content, boolean error) {
+            if (failedResults-- > 0) {
+                throw new IllegalStateException("sin red");
+            }
             calls.add("result:" + toolUseId + ":" + content + ":" + error);
         }
 

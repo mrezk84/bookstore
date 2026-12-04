@@ -90,8 +90,8 @@ export class ChatWidget {
       return;
     }
     this.draft.set('');
-    // Si falla, se devuelve el texto para reintentar
-    if (!(await this.chat.send(text)) && !this.draft()) {
+    // Si falla, se devuelve el texto para reintentar; si se descartó la conversación, no
+    if ((await this.chat.send(text)) === 'failed' && !this.draft()) {
       this.draft.set(text);
     }
   }

@@ -4,6 +4,8 @@ import { AuthService } from './auth.service';
 
 export interface ChatMessage { from: 'user' | 'assistant'; text: string }
 export type ChatStatus = 'idle' | 'thinking' | 'searching';
+/** `cancelled`: la conversación se descartó mientras se enviaba. */
+export type SendResult = 'sent' | 'failed' | 'cancelled';
 
 export const CHAT_LIMIT = 'CHAT_LIMIT_REACHED';
 
@@ -72,10 +74,10 @@ export class ChatService {
     }
   }
 
-  async send(text: string): Promise<boolean> {
+  async send(text: string): Promise<SendResult> {
     const message = text.trim();
     if (!message || this.state() !== 'idle') {
-      return false;
+      return 'failed';
     }
     const token = this.auth.token();
     const authorization = token ? `Bearer ${token}` : undefined;
@@ -95,12 +97,13 @@ export class ChatService {
       });
       await check(response);
       await this.read(response, abort);
-      return true;
+      return 'sent';
     } catch (error) {
-      if (!abort.aborted) {
-        this.fail(error instanceof ChatFailure ? error.code : 'CHAT_UNAVAILABLE', authorization);
+      if (abort.aborted) {
+        return 'cancelled';
       }
-      return false;
+      this.fail(error instanceof ChatFailure ? error.code : 'CHAT_UNAVAILABLE', authorization);
+      return 'failed';
     } finally {
       if (!abort.aborted) {
         this.state.set('idle');

@@ -3,6 +3,7 @@ package com.example.books;
 import com.example.books.chat.ChatAgentGateway;
 import com.example.books.chat.ChatService;
 import com.example.books.exception.ChatException;
+import com.example.books.repository.ChatSessionRepo;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -17,6 +18,8 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
@@ -27,6 +30,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -40,6 +44,7 @@ class ChatApiTests {
     @LocalServerPort int port;
     @Autowired JdbcTemplate jdbc;
     @Autowired ChatService service;
+    @Autowired ChatSessionRepo sessions;
     @MockitoBean ChatAgentGateway gateway;
 
     private final HttpClient http = HttpClient.newHttpClient();
@@ -262,6 +267,39 @@ class ChatApiTests {
         service.purgeInactive();
 
         assertThat(count()).isOne();
+    }
+
+    @Test
+    void purgeDoesNotCloseAConversationThatBecameActiveAfterBeingSelected() throws Exception {
+        Chat chat = open(null);
+        var limit = Instant.now().minus(Duration.ofDays(30));
+
+        assertThat(sessions.claimInactive(UUID.fromString(chat.id()), 3, limit)).isZero();
+        assertThat(say(chat, null).statusCode()).isEqualTo(200);
+    }
+
+    @Test
+    void deletingDuringATurnWaitsForTheCleanup() throws Exception {
+        Chat chat = open(null);
+        var entered = new CountDownLatch(1);
+        var release = new CountDownLatch(1);
+        doAnswer(call -> {
+            entered.countDown();
+            release.await(5, TimeUnit.SECONDS);
+            return null;
+        }).when(gateway).runTurn(anyString(), anyString(), any(), any());
+        var turn = http.sendAsync(messageRequest(chat.id(), chat.token(), null, "hola").build(),
+                HttpResponse.BodyHandlers.ofString());
+        assertThat(entered.await(5, TimeUnit.SECONDS)).isTrue();
+
+        assertThat(remove(chat, null).statusCode()).isEqualTo(204);
+        verify(gateway, never()).deleteSession(anyString());
+
+        release.countDown();
+        turn.get(5, TimeUnit.SECONDS);
+        service.purgeInactive();
+        verify(gateway).deleteSession(anyString());
+        assertThat(count()).isZero();
     }
 
     @Test

@@ -68,6 +68,19 @@ class ChatLimitsTests {
     }
 
     @Test
+    void theMinuteWindowSurvivesMidnight() {
+        now = Instant.parse("2026-01-01T23:59:50Z");
+        limits.message("a");
+        limits.message("a");
+
+        now = now.plusSeconds(20);
+        assertCode(() -> limits.message("a"), "RATE_LIMITED");
+
+        now = now.plusSeconds(40);
+        assertThatCode(() -> limits.message("a")).doesNotThrowAnyException();
+    }
+
+    @Test
     void releasesTheConversation() {
         UUID id = UUID.randomUUID();
         limits.acquire(id);

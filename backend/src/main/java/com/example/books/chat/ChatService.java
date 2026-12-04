@@ -50,8 +50,22 @@ public class ChatService {
         byte[] secret = new byte[32];
         random.nextBytes(secret);
         String token = Base64.getUrlEncoder().withoutPadding().encodeToString(secret);
-        var session = sessions.save(new ChatSession(userId, hash(token), gateway.createSession()));
+        var session = save(userId, hash(token), gateway.createSession());
         return new ChatSessionResponse(session.getId(), token);
+    }
+
+    /** Sin registro local nadie borraría la sesión remota, así que se borra si no se puede guardar. */
+    private ChatSession save(Long userId, String tokenHash, String agentSessionId) {
+        try {
+            return sessions.save(new ChatSession(userId, tokenHash, agentSessionId));
+        } catch (RuntimeException ex) {
+            try {
+                gateway.deleteSession(agentSessionId);
+            } catch (ChatException cleanup) {
+                log.warn("Quedó sin borrar la sesión remota {}", agentSessionId);
+            }
+            throw ex;
+        }
     }
 
     public PendingTurn prepare(UUID id, String token, Long userId, String ip, String text) {
@@ -91,7 +105,16 @@ public class ChatService {
 
     public void delete(UUID id, String token, Long userId) {
         ChatSession session = owned(id, token, userId);
-        if (!remove(session)) {
+        // Con un mensaje en curso no se borra bajo sus pies: queda marcada para la limpieza
+        boolean removed = false;
+        if (limits.tryAcquire(id)) {
+            try {
+                removed = remove(session);
+            } finally {
+                limits.release(id);
+            }
+        }
+        if (!removed) {
             sessions.markForDeletion(id, properties.maxMessages(), Instant.EPOCH);
         }
     }
@@ -102,7 +125,22 @@ public class ChatService {
         if (!properties.enabled()) {
             return;
         }
-        sessions.findByLastMessageAtBefore(Instant.now().minus(properties.retention())).forEach(this::remove);
+        Instant limit = Instant.now().minus(properties.retention());
+        sessions.findByLastMessageAtBefore(limit).forEach(session -> purge(session, limit));
+    }
+
+    private void purge(ChatSession session, Instant limit) {
+        UUID id = session.getId();
+        if (!limits.tryAcquire(id)) {
+            return;
+        }
+        try {
+            if (sessions.claimInactive(id, properties.maxMessages(), limit) == 1) {
+                remove(session);
+            }
+        } finally {
+            limits.release(id);
+        }
     }
 
     private boolean remove(ChatSession session) {

@@ -32,5 +32,14 @@ public interface ChatSessionRepo extends JpaRepository<ChatSession, UUID> {
     @Query("update ChatSession s set s.messageCount = :max, s.lastMessageAt = :past where s.id = :id")
     int markForDeletion(@Param("id") UUID id, @Param("max") int max, @Param("past") Instant past);
 
+    /**
+     * Cierra la conversación solo si sigue inactiva, para que no admita mensajes mientras se borra.
+     * Devuelve 0 si recibió uno después de haberla seleccionado.
+     */
+    @Transactional
+    @Modifying
+    @Query("update ChatSession s set s.messageCount = :max where s.id = :id and s.lastMessageAt < :limit")
+    int claimInactive(@Param("id") UUID id, @Param("max") int max, @Param("limit") Instant limit);
+
     List<ChatSession> findByLastMessageAtBefore(Instant limit);
 }

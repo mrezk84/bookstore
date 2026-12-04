@@ -23,8 +23,8 @@ Dependencias (M2, M3, M5.1–M5.2): completas.
 ## Diseño
 
 ### Integración
-- SDK `com.anthropic:anthropic-java` **3.17.0** (última en Maven Central al escribir esto), Managed Agents en beta. Pendiente de D5.
-- `ChatAgentGateway` es la única pieza que conoce el SDK: crear sesión, ejecutar un turno (recibe un ejecutor de herramientas y un receptor de eventos) y borrar sesión. Implementaciones: `AnthropicChatAgentGateway` y una simulada para las pruebas.
+- SDK `com.anthropic:anthropic-java` **3.17.0** (última en Maven Central al escribir esto), Managed Agents en beta (D5).
+- `ChatAgentGateway` es la única pieza que conoce el SDK: crear sesión, ejecutar un turno (recibe un ejecutor de herramientas y un receptor de eventos) y borrar sesión. Implementación: `ManagedAgentGateway`, que conduce el turno sobre `SessionApi`; `AnthropicSessionApi` adapta esa interfaz al SDK. Las pruebas usan versiones simuladas.
 - Con `CHAT_ENABLED=false` (por defecto) no se crea el cliente: la aplicación arranca sin clave y el chat responde 503 `CHAT_UNAVAILABLE`.
 - Con `CHAT_ENABLED=true` y sin clave o ids, la aplicación no arranca y dice qué falta.
 
@@ -68,6 +68,8 @@ Si el navegador cierra la conexión, el turno termina igualmente, para no dejar 
 - La IP es la de la conexión; no se confía en `X-Forwarded-For`. Detrás de un proxy habrá que configurarlo (M7).
 - Presupuesto por sesión fijado al crearla.
 - Tarea diaria que borra en Anthropic y en la base las conversaciones inactivas 30 días; si falla el borrado remoto, reintenta en la siguiente pasada.
+- La limpieza y sus reintentos **solo ocurren con `CHAT_ENABLED=true`**. Con el chat apagado, los datos remotos permanecen en Anthropic hasta que se reactive (o se borren a mano en la consola).
+- No se borra una conversación con un mensaje en curso; queda marcada para la limpieza.
 
 ### Frontend
 - `ChatService` (`core/`): `fetch` con `Authorization` propio y lector de SSE. `id` y `chatToken` solo en memoria.
@@ -123,7 +125,7 @@ Paquete `chat/` aparte de las capas de [06](../06-arquitectura.md) para aislar l
 - Comandos: `./mvnw -B verify` (Docker o `TEST_DB_URL`), `npm test`, `npm run build`.
 
 ## Costo de referencia
-Precios consultados el 2026-12-04, por millón de tokens (entrada / salida): `claude-opus-5-5` USD 4 / 20; `claude-sonnet-5-5` USD 2 / 10; `claude-haiku-5-5` USD 0,10 / 0,50 (hasta 100 000 tokens de entrada). Managed Agents añade USD 0,08 por hora de sesión en ejecución. Coinciden con [08](../08-chatbot.md). El gasto real por conversación se medirá en M6.7.
+Precios de modelos y de Managed Agents en [08 · Integración](../08-chatbot.md#integración). El gasto real por conversación se medirá en M6.7.
 
 ## Decisiones tomadas
 | # | Decisión |
@@ -138,12 +140,13 @@ Precios consultados el 2026-12-04, por millón de tokens (entrada / salida): `cl
 ## Ajustes al implementar
 - El modelo se cambia en `agent.md` y se publica con `ant apply`; no es una variable del backend.
 - El límite por IP se aplica también a la creación de conversaciones, con un contador aparte, para que una sola IP no agote el tope diario de la tienda.
-- Con el chat apagado no se ejecuta la limpieza, porque no hay cómo borrar en Anthropic.
+- Con el chat apagado no se ejecuta la limpieza ni se reintentan borrados, aunque haya una clave configurada: apagado significa no llamar a Anthropic. Antes de retirar el chat hay que dejar que la limpieza vacíe `chat_sessions` o borrar las sesiones en la consola.
 - Un rechazo del modelo (`refusal`) responde con un mensaje fijo.
-- Si falla el borrado remoto, `DELETE` responde 204, la conversación queda cerrada y la limpieza reintenta.
+- Si falla el borrado remoto, o hay un mensaje en curso, `DELETE` responde 204 y la conversación queda cerrada. La limpieza lo reintenta solo con `CHAT_ENABLED=true`; mientras esté apagado, los datos remotos permanecen.
+- Si no se puede guardar el registro local, se borra la sesión recién creada. Queda sin cubrir que se pierda la respuesta de Anthropic o que el proceso caiga entre ambos pasos: esas sesiones solo se ven en la consola.
 
 ## Verificación
-- Backend: 150 pruebas con un PostgreSQL 18 temporal (`TEST_DB_URL`). No se ejecutó con Testcontainers.
-- Frontend: 56 pruebas y build de producción.
+- Backend: 155 pruebas con un PostgreSQL 18 temporal (`TEST_DB_URL`). No se ejecutó con Testcontainers.
+- Frontend: 58 pruebas y build de producción.
 - Navegador: widget contra un servidor simulado, en ventana normal y a 360 px.
 - Sin verificar: el comportamiento real contra Anthropic (incluida la sincronización con `ant apply`), la CI y el uso solo con teclado.

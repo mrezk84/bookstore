@@ -45,7 +45,7 @@ describe('chat', () => {
     fetch.mockResolvedValueOnce(created()).mockResolvedValueOnce(stream(...answer.match(/[\s\S]{1,7}/g)!));
     const chat = service();
 
-    expect(await chat.send('  hola ')).toBe(true);
+    expect(await chat.send('  hola ')).toBe('sent');
 
     expect(chat.messages()).toEqual([{ from: 'user', text: 'hola' }, { from: 'assistant', text: 'Hay un libro' }]);
     expect(chat.status()).toBe('idle');
@@ -76,7 +76,7 @@ describe('chat', () => {
     fetch.mockResolvedValueOnce(created()).mockResolvedValueOnce(response);
     const chat = service();
 
-    expect(await chat.send('hola')).toBe(false);
+    expect(await chat.send('hola')).toBe('failed');
 
     expect(chat.error()?.code).toBe(code);
     expect(chat.status()).toBe('idle');
@@ -124,6 +124,31 @@ describe('chat', () => {
     root.querySelector('.chat-panel')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     await fixture.whenStable();
     expect(root.querySelector('.chat-panel')).toBeNull();
+  });
+
+  it.each([
+    ['devuelve el texto si falla', false, 'hola'],
+    ['no lo devuelve si se descartó la conversación', true, ''],
+  ])('al enviar %s', async (_, cancel, draft) => {
+    let fail!: (reason: Error) => void;
+    fetch.mockReturnValueOnce(new Promise((_resolve, reject) => (fail = reject)));
+    const { fixture, root } = await widget();
+    root.querySelector<HTMLButtonElement>('.chat-toggle')!.click();
+    await fixture.whenStable();
+    const input = root.querySelector<HTMLInputElement>('.chat-panel input')!;
+    input.value = 'hola';
+    input.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    root.querySelector<HTMLFormElement>('.chat-panel form')!.dispatchEvent(new Event('submit'));
+
+    if (cancel) {
+      TestBed.inject(ChatService).reset();
+    }
+    fail(new Error('sin red'));
+    await new Promise((resolve) => setTimeout(resolve));
+    await fixture.whenStable();
+
+    expect(input.value).toBe(draft);
   });
 
   it('no aparece en la administración', async () => {

@@ -6,6 +6,7 @@ import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 
 import java.io.IOException;
 import java.net.InetSocketAddress;
@@ -14,6 +15,8 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -91,6 +94,26 @@ class AnthropicSessionApiTests {
             assertThat(event).containsEntry("id", "e1").containsEntry("type", "agent.message");
             assertThat((List<?>) event.get("content")).first().isEqualTo(Map.of("type", "text", "text", "Hola"));
         }
+    }
+
+    /** El tiempo límite del turno depende de esto: cerrar desde otro hilo desbloquea la lectura. */
+    @Test
+    @Timeout(10)
+    void closingTheStreamUnblocksAPendingRead() throws Exception {
+        server.removeContext("/");
+        server.createContext("/", exchange -> {
+            exchange.getResponseHeaders().add("Content-Type", "text/event-stream");
+            exchange.sendResponseHeaders(200, 0);
+            exchange.getResponseBody().flush();
+        });
+        var stream = api.stream("sesn_1");
+        var reading = CompletableFuture.supplyAsync(() -> stream.events().hasNext());
+        Thread.sleep(300);
+        assertThat(reading).isNotDone();
+
+        stream.close();
+
+        reading.handle((more, error) -> more).get(5, TimeUnit.SECONDS);
     }
 
     @Test
