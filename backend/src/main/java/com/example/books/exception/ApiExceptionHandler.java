@@ -4,6 +4,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
+import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
@@ -39,6 +40,14 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(EmailTakenException.class)
     ProblemDetail emailTaken(EmailTakenException ex) {
         return problem(HttpStatus.CONFLICT, ex.getMessage(), "EMAIL_TAKEN");
+    }
+
+    /** El tipo va fijo: el cliente del chat pide {@code text/event-stream} y la negociación fallaría. */
+    @ExceptionHandler(ChatException.class)
+    ResponseEntity<ProblemDetail> chat(ChatException ex) {
+        return ResponseEntity.status(ex.getStatus())
+                .contentType(MediaType.APPLICATION_PROBLEM_JSON)
+                .body(problem(ex.getStatus(), ex.getMessage(), ex.getCode()));
     }
 
     @ExceptionHandler(NotFoundException.class)

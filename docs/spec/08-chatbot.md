@@ -1,6 +1,6 @@
 # 08 · Chatbot de ayuda
 
-Estado: **diseño, sin implementar** · Requisitos: RF-16–18, RNF-22–26
+Estado: **implementado, sin evaluar con la API real** ([detalle](implementacion/m6-chatbot.md)) · Requisitos: RF-16–18, RNF-22–26
 
 ## Alcance
 Asistente en español para visitantes y clientes que:

@@ -42,11 +42,11 @@ Cada hito termina con pruebas en verde y un pull request.
 **Hecho cuando:** se cumplen los criterios de aceptación del spec.
 
 ## M6 · Chatbot
-Requiere M2, M3 y M5.1–M5.2. Ver [08](08-chatbot.md).
-- [ ] Definición del agente y del entorno en `agents/`
-- [ ] `ChatAgentGateway`, herramientas, sesiones y límites (RNF-22–24, 26)
-- [ ] Endpoints de chat con streaming (RF-16–18)
-- [ ] `ChatWidget` en Angular (RNF-25)
+Requiere M2, M3 y M5.1–M5.2. Ver [08](08-chatbot.md) y [el spec del hito](implementacion/m6-chatbot.md).
+- [x] Definición del agente y del entorno en `agents/`
+- [x] `ChatAgentGateway`, herramientas, sesiones y límites (RNF-22–24, 26)
+- [x] Endpoints de chat con streaming (RF-16–18)
+- [x] `ChatWidget` en Angular (RNF-25)
 - [ ] Pruebas con un gateway simulado y evaluación con preguntas reales
 
 **Hecho cuando:** las pruebas de aislamiento entre usuarios y de límites pasan, y la evaluación se revisó.

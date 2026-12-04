@@ -38,4 +38,4 @@ La tienda se llama **Entretomos**. La dirección visual, los esquemas de cada pa
 ## Configuración
 `apiUrl` por entorno (`src/environments/`); en desarrollo se usa el proxy de Angular (`/api` → `http://localhost:8080`). Moneda (USD) y locale (`es`) se definen en `app.config.ts`. Estilos en CSS propio (`src/styles.css`) y tipografías con `@fontsource`.
 
-`ChatWidget` y `ChatService` se añaden en M6.
+`ChatService` guarda el `chatToken` solo en memoria.

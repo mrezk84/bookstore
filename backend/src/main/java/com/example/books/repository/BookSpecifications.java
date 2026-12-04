@@ -5,6 +5,7 @@ import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.util.StringUtils;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -19,6 +20,13 @@ public final class BookSpecifications {
     /** Libros visibles al público, filtrados por texto (título, autor o ISBN) y categoría. */
     public static Specification<Book> publicCatalog(String text, Long categoryId) {
         return catalog(text, categoryId, true);
+    }
+
+    /** Como el catálogo público, con un precio máximo opcional. */
+    public static Specification<Book> publicCatalog(String text, Long categoryId, BigDecimal maxPrice) {
+        Specification<Book> spec = publicCatalog(text, categoryId);
+        return maxPrice == null ? spec
+                : spec.and((book, query, cb) -> cb.lessThanOrEqualTo(book.<BigDecimal>get("price"), maxPrice));
     }
 
     /** Todos los libros para el administrador; {@code enabled} nulo no filtra por estado. */

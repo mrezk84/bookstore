@@ -1,5 +1,8 @@
 package com.example.books.service;
 
+import java.math.BigDecimal;
+import java.util.List;
+
 import com.example.books.dto.AdminBookQuery;
 import com.example.books.dto.BookQuery;
 import com.example.books.dto.BookRequest;
@@ -11,6 +14,9 @@ public interface BookService {
 
     /** Solo libros habilitados. */
     PageResponse<BookSummaryResponse> search(BookQuery query);
+
+    /** Libros habilitados ordenados por título, para el asistente. */
+    List<BookSummaryResponse> recommend(String text, Long categoryId, BigDecimal maxPrice, int limit);
 
     /** Falla con 404 si el libro no existe o está deshabilitado. */
     BookResponse findPublished(Long id);

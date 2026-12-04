@@ -19,10 +19,14 @@ import com.example.books.repository.CategoryRepo;
 import com.example.books.service.BookService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.List;
 import java.util.Map;
 
 @Service
@@ -37,6 +41,13 @@ public class BookServiceImpl implements BookService {
     public PageResponse<BookSummaryResponse> search(BookQuery query) {
         var spec = BookSpecifications.publicCatalog(query.q(), query.categoryId());
         return PageResponse.from(repo.findAll(spec, query.pageable()).map(BookMapper::toSummary));
+    }
+
+    @Override
+    public List<BookSummaryResponse> recommend(String text, Long categoryId, BigDecimal maxPrice, int limit) {
+        var spec = BookSpecifications.publicCatalog(text, categoryId, maxPrice);
+        var page = PageRequest.of(0, limit, Sort.by("title").and(Sort.by("id")));
+        return repo.findAll(spec, page).map(BookMapper::toSummary).getContent();
     }
 
     @Override

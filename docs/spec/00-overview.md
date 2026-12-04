@@ -51,6 +51,6 @@ Tienda de libros en línea donde cualquier persona puede explorar el catálogo, 
 | D2 | Base de datos local | ✅ **Decidido:** base nueva `bookstore`, sin migrar los datos de `books` |
 | D3 | Almacenamiento del token | ✅ **Decidido:** `sessionStorage` (ver RNF-04) |
 | D4 | Pago | Simulado por el propio cliente (`POST /orders/{id}/pay`) |
-| D5 | Integración del chatbot | Managed Agents; alternativa: Messages API |
-| D6 | Modelo del chatbot | `claude-opus-5-5`; `claude-haiku-5-5` es mucho más barato |
-| D7 | Límites de gasto y retención del chat | Valores de [08](08-chatbot.md#límites-de-costo-y-abuso) |
+| D5 | Integración del chatbot | ✅ **Decidido:** Managed Agents |
+| D6 | Modelo del chatbot | ✅ **Decidido:** `claude-opus-5-5`; comparar con `claude-haiku-5-5` al evaluar |
+| D7 | Límites de gasto y retención del chat | ✅ **Decidido:** valores de [08](08-chatbot.md#límites-de-costo-y-abuso) |

@@ -24,7 +24,8 @@ com.example.books
 ├── repository/
 ├── model/
 ├── validation/    # restricciones propias (p. ej. contraseña compatible con BCrypt)
-└── exception/
+├── exception/
+└── chat/          # integración con Claude, herramientas, límites y sesiones
 ```
 
 ## Frontend
