@@ -146,7 +146,7 @@ Precios de modelos y de Managed Agents en [08 · Integración](../08-chatbot.md#
 - Si no se puede guardar el registro local, se borra la sesión recién creada. Queda sin cubrir que se pierda la respuesta de Anthropic o que el proceso caiga entre ambos pasos: esas sesiones solo se ven en la consola.
 
 ## Verificación
-- Backend: 155 pruebas con un PostgreSQL 18 temporal (`TEST_DB_URL`). No se ejecutó con Testcontainers.
+- Backend: 156 pruebas con un PostgreSQL 18 temporal (`TEST_DB_URL`). No se ejecutó con Testcontainers.
 - Frontend: 58 pruebas y build de producción.
 - Navegador: widget contra un servidor simulado, en ventana normal y a 360 px.
 - Sin verificar: el comportamiento real contra Anthropic (incluida la sincronización con `ant apply`), la CI y el uso solo con teclado.

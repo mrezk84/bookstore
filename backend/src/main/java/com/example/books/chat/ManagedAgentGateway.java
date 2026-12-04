@@ -85,7 +85,12 @@ class ManagedAgentGateway implements ChatAgentGateway, AutoCloseable {
                         api.sendMessage(sessionId, text);
                         sent = true;
                     } else {
-                        finished = turn.replay(api.history(sessionId));
+                        var history = api.history(sessionId);
+                        // Fuera de plazo no vale como éxito, aunque el historial traiga el turno completo
+                        if (expired.get()) {
+                            break;
+                        }
+                        finished = turn.replay(history);
                     }
                     Iterator<Map<String, Object>> events = stream.events();
                     while (!finished && !expired.get() && events.hasNext()) {

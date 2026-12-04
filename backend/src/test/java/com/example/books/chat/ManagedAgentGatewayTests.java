@@ -99,6 +99,20 @@ class ManagedAgentGatewayTests {
     }
 
     @Test
+    void aTurnRecoveredFromHistoryAfterTheDeadlineFails() {
+        api.stream(USER);
+        api.history = List.of(USER, said("e1", "Tarde"), idle("e2", "end_turn"));
+        api.historyDelay = Duration.ofMillis(400);
+        api.stream();
+
+        assertThatThrownBy(() -> run(Duration.ofMillis(100))).isInstanceOfSatisfying(ChatException.class,
+                ex -> assertThat(ex.getCode()).isEqualTo("CHAT_UNAVAILABLE"));
+
+        assertThat(heard).isEmpty();
+        assertThat(api.calls).last().isEqualTo("interrupt");
+    }
+
+    @Test
     void doesNotRunAgainAToolThatWasAlreadyAnswered() {
         api.stream(USER);
         api.history = List.of(USER, tool("e1"),
@@ -175,6 +189,7 @@ class ManagedAgentGatewayTests {
         List<Map<String, Object>> history = List.of();
         boolean hang;
         int failedResults;
+        Duration historyDelay = Duration.ZERO;
         private final CountDownLatch closed = new CountDownLatch(1);
 
         @SafeVarargs
@@ -228,6 +243,11 @@ class ManagedAgentGatewayTests {
 
         @Override
         public List<Map<String, Object>> history(String sessionId) {
+            try {
+                Thread.sleep(historyDelay);
+            } catch (InterruptedException ex) {
+                Thread.currentThread().interrupt();
+            }
             return history;
         }
 
